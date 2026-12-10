@@ -1,4 +1,5 @@
 import { ArrowRight, BookOpen, Target, Trophy } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import Button from '../components/Button'
 import Logo from '../components/Logo'
 
@@ -28,8 +29,8 @@ function WelcomePage() {
       <header className="w-full px-6 py-4 flex items-center justify-between max-w-6xl mx-auto">
         <Logo size="md" />
         <nav className="hidden sm:flex items-center gap-3">
-          <Button variant="ghost" size="sm">Log In</Button>
-          <Button variant="primary" size="sm">Sign Up</Button>
+          <Link to="/login"><Button variant="ghost" size="sm">Log In</Button></Link>
+          <Link to="/register"><Button variant="primary" size="sm">Sign Up</Button></Link>
         </nav>
       </header>
 
@@ -59,10 +60,12 @@ function WelcomePage() {
 
         {/* CTA */}
         <div className="flex flex-col sm:flex-row gap-4 items-center">
-          <Button variant="primary" size="lg">
-            Start Learning
-            <ArrowRight size={20} />
-          </Button>
+          <Link to="/register">
+            <Button variant="primary" size="lg">
+              Start Learning
+              <ArrowRight size={20} />
+            </Button>
+          </Link>
           <Button variant="secondary" size="lg">
             Explore Courses
           </Button>

@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: 'PT Sans', sans-serif;
+  --font-sans: 'Montserrat', sans-serif;
 }
 
 body {

@@ -1,6 +1,7 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
+import authRoutes from "./routes/authRoutes.js";
 
 /**
  * Express Application Configuration
@@ -35,6 +36,9 @@ app.use(express.urlencoded({ extended: true })); // Parse form data
 
 // Middleware for parsing cookies
 app.use(cookieParser());
+
+// Auth routes
+app.use("/api/auth", authRoutes);
 
 /**
  * Health Check Route
