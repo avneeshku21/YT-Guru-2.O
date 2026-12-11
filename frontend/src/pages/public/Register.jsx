@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, Navigate } from 'react-router-dom'
 import { AlertCircle, CheckCircle2, Info, ChevronDown } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
 import FormInput from '../../components/auth/FormInput'
 import PasswordInput from '../../components/auth/PasswordInput'
 import AuthButton from '../../components/auth/AuthButton'
 import Logo from '../../components/Logo'
-import { authService } from '../../services/authService'
+import { useAuth } from '../../hooks/useAuth'
 
 /* ── Constants ── */
 const EDUCATION_LEVELS = [
@@ -214,10 +214,16 @@ function GenderChips({ value, onChange, error }) {
 /* ── Register page ── */
 function Register() {
   const navigate = useNavigate()
+  const { register, isAuthenticated, loading: authLoading } = useAuth()
   const [form, setForm] = useState(EMPTY_FORM)
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState(null)
+
+  // Already logged-in users shouldn't see the register page
+  if (!authLoading && isAuthenticated) {
+    return <Navigate to="/dashboard" replace />
+  }
 
   const clearError = (name) => {
     if (errors[name]) setErrors((prev) => ({ ...prev, [name]: '' }))
@@ -282,7 +288,7 @@ function Register() {
     payload.role = 'student' // Always register as student
 
     try {
-      const data = await authService.register(payload)
+      const data = await register(payload)
       setStatus({ type: 'success', text: data.message || 'Account created! Redirecting to login…' })
       setForm(EMPTY_FORM)
       setTimeout(() => navigate('/login'), 2000)

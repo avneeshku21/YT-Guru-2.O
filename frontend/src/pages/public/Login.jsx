@@ -1,12 +1,12 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
-import { Mail, AlertCircle, CheckCircle2, Info } from 'lucide-react'
+import { Link, useNavigate, useLocation, Navigate } from 'react-router-dom'
+import { Mail, AlertCircle, CheckCircle2 } from 'lucide-react'
 import AuthLayout from '../../components/auth/AuthLayout'
 import FormInput from '../../components/auth/FormInput'
 import PasswordInput from '../../components/auth/PasswordInput'
 import AuthButton from '../../components/auth/AuthButton'
 import Logo from '../../components/Logo'
-import { authService } from '../../services/authService'
+import { useAuth } from '../../hooks/useAuth'
 
 /* ── Validation ── */
 function validateLoginForm({ email, password }) {
@@ -22,29 +22,19 @@ function validateLoginForm({ email, password }) {
   return errors
 }
 
-/* ── Status banner ── */
 function StatusBanner({ status }) {
   if (!status) return null
   const isError = status.type === 'error'
-  const isInfo = status.type === 'info'
   return (
     <div
       className={`flex items-start gap-3 px-4 py-3 rounded-xl text-sm mb-5 border
         ${isError
           ? 'bg-red-50 border-red-200 text-red-700'
-          : isInfo
-            ? 'bg-amber-50 border-amber-200 text-amber-700'
-            : 'bg-green-50 border-green-200 text-green-700'
+          : 'bg-green-50 border-green-200 text-green-700'
         }`}
     >
       <span className="mt-0.5 shrink-0">
-        {isError ? (
-          <AlertCircle size={16} />
-        ) : isInfo ? (
-          <Info size={16} />
-        ) : (
-          <CheckCircle2 size={16} />
-        )}
+        {isError ? <AlertCircle size={16} /> : <CheckCircle2 size={16} />}
       </span>
       <span>{status.text}</span>
     </div>
@@ -54,10 +44,19 @@ function StatusBanner({ status }) {
 /* ── Login page ── */
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const { login, isAuthenticated, loading: authLoading } = useAuth()
+
   const [form, setForm] = useState({ email: '', password: '', rememberMe: false })
   const [errors, setErrors] = useState({})
   const [loading, setLoading] = useState(false)
   const [status, setStatus] = useState(null)
+
+  // If already logged in, redirect to dashboard (or wherever they came from)
+  if (!authLoading && isAuthenticated) {
+    const from = location.state?.from?.pathname || '/dashboard'
+    return <Navigate to={from} replace />
+  }
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target
@@ -77,16 +76,14 @@ function Login() {
     setLoading(true)
     setStatus(null)
     try {
-      const data = await authService.login({ email: form.email, password: form.password })
+      const data = await login(form.email, form.password, form.rememberMe)
       setStatus({ type: 'success', text: data.message || 'Login successful! Redirecting…' })
-      setTimeout(() => navigate('/'), 1200)
+      const from = location.state?.from?.pathname || '/dashboard'
+      setTimeout(() => navigate(from, { replace: true }), 1000)
     } catch (err) {
       const serverMsg = err.response?.data?.message
       if (!err.response) {
-        setStatus({
-          type: 'error',
-          text: 'Could not connect to the server. Please ensure the backend is running on port 5000.',
-        })
+        setStatus({ type: 'error', text: 'Could not connect to the server. Please ensure the backend is running.' })
       } else {
         setStatus({ type: 'error', text: serverMsg || 'Login failed. Please try again.' })
       }

@@ -4,28 +4,31 @@ import generateToken from '../utils/generateToken.js'
 /* ── helpers ── */
 const isValidEmail = (email) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
 
-/** Shared token-cookie + response helper */
-const sendTokenResponse = (res, user, statusCode, message) => {
+const COOKIE_BASE = {
+  httpOnly: true,                                          // JS cannot read this cookie
+  secure: process.env.NODE_ENV === 'production',           // HTTPS only in production
+  sameSite: process.env.NODE_ENV === 'production' ? 'strict' : 'lax',
+}
+
+/**
+ * Sets the JWT in an HTTP-only cookie and returns user data (no token in body).
+ * rememberMe=true → 30-day persistent cookie; false → 1-day session-like cookie.
+ */
+const sendTokenResponse = (res, user, statusCode, message, rememberMe = false) => {
   const token = generateToken(user._id)
 
-  // Optional: also set an httpOnly cookie (useful for SSR / future use)
   res.cookie('token', token, {
-    httpOnly: true,
-    secure: process.env.NODE_ENV === 'production',
-    sameSite: 'strict',
-    maxAge: 7 * 24 * 60 * 60 * 1000, // 7 days
+    ...COOKIE_BASE,
+    maxAge: rememberMe
+      ? 30 * 24 * 60 * 60 * 1000   // 30 days
+      :  1 * 24 * 60 * 60 * 1000,  //  1 day
   })
 
-  // Strip password from the returned user object
   const userObj = user.toObject()
   delete userObj.password
 
-  return res.status(statusCode).json({
-    success: true,
-    message,
-    token,   // sent in body so the React client can store it
-    user: userObj,
-  })
+  // Token is NOT sent in the body – it lives only in the HTTP-only cookie.
+  return res.status(statusCode).json({ success: true, message, user: userObj })
 }
 
 /* ═══════════════════════════════════════════════════
@@ -98,13 +101,12 @@ export const register = async (req, res) => {
    ═══════════════════════════════════════════════════ */
 export const login = async (req, res) => {
   try {
-    const { email, password } = req.body
+    const { email, password, rememberMe = false } = req.body
 
     if (!email?.trim() || !password) {
       return res.status(400).json({ success: false, message: 'Email and password are required.' })
     }
 
-    // .select('+password') because password has select:false in schema
     const user = await User.findOne({ email: email.toLowerCase().trim() }).select('+password')
     if (!user) {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' })
@@ -115,7 +117,7 @@ export const login = async (req, res) => {
       return res.status(401).json({ success: false, message: 'Invalid email or password.' })
     }
 
-    return sendTokenResponse(res, user, 200, `Welcome back, ${user.firstName}!`)
+    return sendTokenResponse(res, user, 200, `Welcome back, ${user.firstName}!`, rememberMe)
   } catch (error) {
     console.error('Login error:', error.message)
     return res.status(500).json({ success: false, message: 'Login failed. Please try again.' })
@@ -127,7 +129,8 @@ export const login = async (req, res) => {
    Clears the cookie (token in localStorage is cleared by the client)
    ═══════════════════════════════════════════════════ */
 export const logout = (req, res) => {
-  res.cookie('token', '', { httpOnly: true, expires: new Date(0) })
+  // Expire the cookie using the same settings it was created with
+  res.cookie('token', '', { ...COOKIE_BASE, maxAge: 0 })
   return res.status(200).json({ success: true, message: 'Logged out successfully.' })
 }
 
