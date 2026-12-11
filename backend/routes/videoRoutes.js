@@ -1,15 +1,16 @@
 import { Router } from 'express'
-import { getCategories, search, getVideo, reportVideo } from '../controllers/videoController.js'
+import { getCategories, getTopics, search, getVideo, reportVideo } from '../controllers/videoController.js'
 import protect from '../middleware/authMiddleware.js'
 
 const router = Router()
 
-// Public – categories list (also used unauthenticated on the welcome page later)
+// Public – categories (used on welcome page too)
 router.get('/categories', getCategories)
 
-// Protected – students must be logged in to search and watch
-router.get('/search',       protect, search)
-router.get('/:youtubeId',  protect, getVideo)
+// Protected – students must be logged in
+router.get('/topics',          protect, getTopics)
+router.get('/search',          protect, search)
+router.get('/:youtubeId',      protect, getVideo)
 router.post('/:youtubeId/report', protect, reportVideo)
 
 export default router

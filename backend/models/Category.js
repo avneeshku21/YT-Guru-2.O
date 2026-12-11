@@ -1,16 +1,27 @@
 import mongoose from 'mongoose'
 
+const topicSchema = new mongoose.Schema(
+  {
+    name:        { type: String, required: true, trim: true },
+    slug:        { type: String, required: true, trim: true, lowercase: true },
+    // The exact search query sent to YouTube for this topic – never user-provided text
+    searchQuery: { type: String, required: true, trim: true },
+    difficulty:  { type: String, enum: ['beginner', 'intermediate', 'advanced', 'all'], default: 'all' },
+    isActive:    { type: Boolean, default: true },
+  },
+  { _id: false }
+)
+
 const categorySchema = new mongoose.Schema(
   {
-    name: { type: String, required: true, trim: true },
-    slug: { type: String, required: true, unique: true, lowercase: true, trim: true },
-    // Keywords appended to YouTube search queries for this category
-    youtubeKeywords: [{ type: String }],
-    // YouTube's own videoCategoryId (27 = Education, 28 = Science & Tech)
+    name:               { type: String, required: true, trim: true },
+    slug:               { type: String, required: true, unique: true, lowercase: true, trim: true },
+    icon:               { type: String, default: '📚' },
+    isActive:           { type: Boolean, default: true },
+    sortOrder:          { type: Number, default: 0 },
+    topics:             [topicSchema],
+    // YouTube category IDs used for extra signal (not mandatory filter)
     youtubeCategoryIds: [{ type: String }],
-    icon: { type: String, default: '📚' },
-    isActive: { type: Boolean, default: true },
-    sortOrder: { type: Number, default: 0 },
   },
   { timestamps: true }
 )
