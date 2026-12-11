@@ -78,8 +78,9 @@ function Login() {
     try {
       const data = await login(form.email, form.password, form.rememberMe)
       setStatus({ type: 'success', text: data.message || 'Login successful! Redirecting…' })
-      const from = location.state?.from?.pathname || '/dashboard'
-      setTimeout(() => navigate(from, { replace: true }), 1000)
+      const from = location.state?.from?.pathname
+      const dest = from || (data.user?.role === 'admin' ? '/admin' : '/dashboard')
+      setTimeout(() => navigate(dest, { replace: true }), 1000)
     } catch (err) {
       const serverMsg = err.response?.data?.message
       if (!err.response) {

@@ -5,6 +5,235 @@ import ContentConfig from '../models/ContentConfig.js'
 import { detailCache, searchCache } from '../utils/cache.js'
 import { invalidateFilterCache } from './videoController.js'
 
+import Video from '../models/Video.js'
+import Channel from '../models/Channel.js'
+import Category from '../models/Category.js'
+import ContentConfig from '../models/ContentConfig.js'
+import User from '../models/User.js'
+import Certificate from '../models/Certificate.js'
+import Progress from '../models/Progress.js'
+import { detailCache, searchCache } from '../utils/cache.js'
+import { invalidateFilterCache } from './videoController.js'
+
+/* ══════════════════════════════════════════════
+   PLATFORM STATS
+   ══════════════════════════════════════════════ */
+
+export const getStats = async (_req, res) => {
+  try {
+    const [
+      totalStudents, activeStudents, suspendedStudents,
+      totalCategories, activeCategories,
+      approvedVideos, pendingVideos, rejectedVideos,
+      totalChannels, approvedChannels,
+      totalCertificates,
+      recentSignups,
+    ] = await Promise.all([
+      User.countDocuments({ role: 'student' }),
+      User.countDocuments({ role: 'student', isSuspended: false }),
+      User.countDocuments({ role: 'student', isSuspended: true }),
+      Category.countDocuments(),
+      Category.countDocuments({ isActive: true }),
+      Video.countDocuments({ status: 'approved' }),
+      Video.countDocuments({ status: 'pending' }),
+      Video.countDocuments({ status: 'rejected' }),
+      Channel.countDocuments(),
+      Channel.countDocuments({ isApproved: true }),
+      Certificate.countDocuments({ isValid: true }),
+      User.find({ role: 'student' }).sort({ createdAt: -1 }).limit(5)
+        .select('firstName lastName email createdAt isSuspended').lean(),
+    ])
+    return res.json({
+      success: true,
+      stats: {
+        totalStudents, activeStudents, suspendedStudents,
+        totalCategories, activeCategories,
+        approvedVideos, pendingVideos, rejectedVideos,
+        totalChannels, approvedChannels,
+        totalCertificates,
+        recentSignups,
+      },
+    })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+/* ══════════════════════════════════════════════
+   USER MANAGEMENT
+   ══════════════════════════════════════════════ */
+
+export const listUsers = async (req, res) => {
+  try {
+    const page   = Math.max(1, Number(req.query.page) || 1)
+    const limit  = Math.min(50, Number(req.query.limit) || 20)
+    const search = (req.query.search || '').trim()
+    const status = req.query.status || 'all'  // all | active | suspended
+
+    const filter = { role: 'student' }
+    if (status === 'active')    filter.isSuspended = false
+    if (status === 'suspended') filter.isSuspended = true
+    if (search) {
+      filter.$or = [
+        { firstName: { $regex: search, $options: 'i' } },
+        { lastName:  { $regex: search, $options: 'i' } },
+        { email:     { $regex: search, $options: 'i' } },
+      ]
+    }
+
+    const [users, total] = await Promise.all([
+      User.find(filter).sort({ createdAt: -1 })
+        .skip((page - 1) * limit).limit(limit)
+        .select('-password').lean(),
+      User.countDocuments(filter),
+    ])
+
+    return res.json({ success: true, users, total, page, pages: Math.ceil(total / limit) })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const getUserById = async (req, res) => {
+  try {
+    const user = await User.findById(req.params.id).select('-password').lean()
+    if (!user) return res.status(404).json({ success: false, message: 'User not found.' })
+
+    const [watchCount, completedCount, certCount] = await Promise.all([
+      Progress.countDocuments({ userId: req.params.id }),
+      Progress.countDocuments({ userId: req.params.id, isCompleted: true }),
+      Certificate.countDocuments({ userId: req.params.id, isValid: true }),
+    ])
+    return res.json({ success: true, user: { ...user, watchCount, completedCount, certCount } })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const suspendUser = async (req, res) => {
+  const { id } = req.params
+  const { reason = '' } = req.body
+  try {
+    if (String(id) === String(req.user._id))
+      return res.status(400).json({ success: false, message: 'You cannot suspend yourself.' })
+    const user = await User.findById(id)
+    if (!user)             return res.status(404).json({ success: false, message: 'User not found.' })
+    if (user.role === 'admin') return res.status(400).json({ success: false, message: 'Cannot suspend an admin.' })
+    if (user.isSuspended)  return res.status(400).json({ success: false, message: 'User is already suspended.' })
+
+    user.isSuspended   = true
+    user.suspendedAt   = new Date()
+    user.suspendedBy   = req.user._id
+    user.suspendReason = reason
+    await user.save()
+    return res.json({ success: true, message: `${user.firstName} has been suspended.` })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const reactivateUser = async (req, res) => {
+  const { id } = req.params
+  try {
+    const user = await User.findById(id)
+    if (!user)             return res.status(404).json({ success: false, message: 'User not found.' })
+    if (!user.isSuspended) return res.status(400).json({ success: false, message: 'User is not suspended.' })
+
+    user.isSuspended   = false
+    user.suspendedAt   = null
+    user.suspendedBy   = null
+    user.suspendReason = ''
+    await user.save()
+    return res.json({ success: true, message: `${user.firstName} has been reactivated.` })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const deleteUser = async (req, res) => {
+  const { id } = req.params
+  try {
+    if (String(id) === String(req.user._id))
+      return res.status(400).json({ success: false, message: 'You cannot delete yourself.' })
+    const user = await User.findById(id)
+    if (!user)             return res.status(404).json({ success: false, message: 'User not found.' })
+    if (user.role === 'admin') return res.status(400).json({ success: false, message: 'Cannot delete an admin account.' })
+
+    // Clean up related data
+    await Promise.all([
+      Progress.deleteMany({ userId: id }),
+      Certificate.deleteMany({ userId: id }),
+      User.deleteOne({ _id: id }),
+    ])
+    return res.json({ success: true, message: 'User and all associated data deleted.' })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+/* ══════════════════════════════════════════════
+   CATEGORY CRUD
+   ══════════════════════════════════════════════ */
+
+export const createCategory = async (req, res) => {
+  const { name, icon = '📚', description = '', thumbnail = '', sortOrder = 0 } = req.body
+  if (!name?.trim()) return res.status(400).json({ success: false, message: 'name is required.' })
+  const slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  try {
+    const existing = await Category.findOne({ $or: [{ slug }, { name: { $regex: `^${name.trim()}$`, $options: 'i' } }] })
+    if (existing) return res.status(409).json({ success: false, message: 'A category with this name already exists.' })
+    const cat = await Category.create({ name: name.trim(), slug, icon, description, thumbnail, sortOrder: Number(sortOrder) })
+    searchCache.clear()
+    return res.status(201).json({ success: true, category: cat, message: 'Category created.' })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const updateCategory = async (req, res) => {
+  const { id } = req.params
+  const { name, icon, description, thumbnail, sortOrder } = req.body
+  try {
+    const cat = await Category.findById(id)
+    if (!cat) return res.status(404).json({ success: false, message: 'Category not found.' })
+    if (name && name.trim() !== cat.name) {
+      const dup = await Category.findOne({ name: { $regex: `^${name.trim()}$`, $options: 'i' }, _id: { $ne: id } })
+      if (dup) return res.status(409).json({ success: false, message: 'Category name already exists.' })
+      cat.name = name.trim()
+      cat.slug = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+    }
+    if (icon        !== undefined) cat.icon        = icon
+    if (description !== undefined) cat.description = description
+    if (thumbnail   !== undefined) cat.thumbnail   = thumbnail
+    if (sortOrder   !== undefined) cat.sortOrder   = Number(sortOrder)
+    await cat.save()
+    searchCache.clear()
+    return res.json({ success: true, category: cat, message: 'Category updated.' })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+export const deleteCategory = async (req, res) => {
+  const { id } = req.params
+  try {
+    const cat = await Category.findById(id)
+    if (!cat) return res.status(404).json({ success: false, message: 'Category not found.' })
+    const hasProgress = await Progress.countDocuments({ categorySlug: cat.slug })
+    if (hasProgress > 0) {
+      cat.isActive = false
+      await cat.save()
+      searchCache.clear()
+      return res.json({ success: true, message: `Category deactivated (${hasProgress} watch records preserved).` })
+    }
+    await Category.deleteOne({ _id: id })
+    searchCache.clear()
+    return res.json({ success: true, message: 'Category deleted.' })
+  } catch (err) {
+    return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
 /* ══════════════════════════════════════════════
    VIDEO MODERATION
    ══════════════════════════════════════════════ */

@@ -17,10 +17,11 @@ const categorySchema = new mongoose.Schema(
     name:               { type: String, required: true, trim: true },
     slug:               { type: String, required: true, unique: true, lowercase: true, trim: true },
     icon:               { type: String, default: '📚' },
+    description:        { type: String, default: '' },
+    thumbnail:          { type: String, default: '' },   // URL
     isActive:           { type: Boolean, default: true },
     sortOrder:          { type: Number, default: 0 },
     topics:             [topicSchema],
-    // YouTube category IDs used for extra signal (not mandatory filter)
     youtubeCategoryIds: [{ type: String }],
   },
   { timestamps: true }
