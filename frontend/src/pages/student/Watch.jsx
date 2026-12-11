@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { ArrowLeft, Eye, Flag, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, LogOut, ExternalLink } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { videoService } from '../../services/videoService'
+import { progressService } from '../../services/progressService'
 import Logo from '../../components/Logo'
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
@@ -70,11 +71,23 @@ function ReportModal({ onClose, onSubmit, loading }) {
   )
 }
 
+/* ── Duration parser ─────────────────────────────────────────────────── */
+function parseDurationToMinutes(dur = '') {
+  const m = dur.match(/^(?:(\d+):)?(\d+):(\d+)$/)
+  if (!m) return 0
+  const h = Number(m[1] || 0), min = Number(m[2] || 0), sec = Number(m[3] || 0)
+  return Math.round(h * 60 + min + sec / 60)
+}
+
 /* ── Watch page ──────────────────────────────────────────────────────── */
 function Watch() {
   const { videoId } = useParams()
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const { logout } = useAuth()
+
+  const categorySlug = searchParams.get('category') || ''
+  const topicSlug    = searchParams.get('topic')    || ''
 
   const [video,       setVideo]       = useState(null)
   const [loading,     setLoading]     = useState(true)
@@ -84,16 +97,40 @@ function Watch() {
   const [reporting,   setReporting]   = useState(false)
   const [reportDone,  setReportDone]  = useState(false)
   const [reportError, setReportError] = useState(null)
+  const [completed,   setCompleted]   = useState(false)
+  const [completing,  setCompleting]  = useState(false)
 
   useEffect(() => {
     setLoading(true)
     setError(null)
     videoService
       .getVideo(videoId)
-      .then(setVideo)
+      .then((v) => {
+        setVideo(v)
+        // Auto-record watch progress (fire and forget)
+        const durationMinutes = parseDurationToMinutes(v.duration)
+        progressService.recordWatch({
+          youtubeId:    videoId,
+          videoTitle:   v.title,
+          channelName:  v.channelName,
+          thumbnailUrl: v.thumbnail,
+          categorySlug,
+          topicSlug,
+          durationMinutes,
+        }).catch(() => {}) // never block the page on progress errors
+      })
       .catch((err) => setError(err.response?.data?.message || 'Failed to load video.'))
       .finally(() => setLoading(false))
-  }, [videoId])
+  }, [videoId, categorySlug, topicSlug])
+
+  const handleMarkComplete = async () => {
+    setCompleting(true)
+    try {
+      await progressService.markComplete(videoId)
+      setCompleted(true)
+    } catch { /* silent */ }
+    finally { setCompleting(false) }
+  }
 
   const handleReport = async (reason) => {
     setReporting(true)
@@ -206,24 +243,40 @@ function Watch() {
                 </div>
               )}
 
-              {/* Report button */}
-              <div className="pt-2 border-t border-gray-100">
-                {reportDone ? (
-                  <p className="flex items-center gap-1.5 text-xs text-green-600">
-                    <CheckCircle2 size={13} /> Report submitted – thank you!
+              {/* Report + Mark Complete buttons */}
+              <div className="pt-2 border-t border-gray-100 flex flex-wrap items-center gap-3">
+                {/* Mark Complete */}
+                {completed ? (
+                  <p className="flex items-center gap-1.5 text-xs text-green-600 font-medium">
+                    <CheckCircle2 size={13} /> Marked as complete
                   </p>
                 ) : (
-                  <>
-                    <button
-                      onClick={() => setShowReport(true)}
-                      className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors cursor-pointer"
-                    >
-                      <Flag size={13} />
-                      Report this video
-                    </button>
-                    {reportError && <p className="text-xs text-red-500 mt-1">{reportError}</p>}
-                  </>
+                  <button
+                    onClick={handleMarkComplete}
+                    disabled={completing}
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#0866D9] hover:text-[#0752b0] border border-[#0866D9]/30 rounded-lg px-3 py-1.5 hover:bg-blue-50 transition-colors disabled:opacity-50 cursor-pointer"
+                  >
+                    <CheckCircle2 size={13} />
+                    {completing ? 'Saving…' : 'Mark as Complete'}
+                  </button>
                 )}
+
+                {/* Report */}
+                <div className="ml-auto">
+                  {reportDone ? (
+                    <p className="flex items-center gap-1.5 text-xs text-green-600">
+                      <CheckCircle2 size={13} /> Report submitted
+                    </p>
+                  ) : (
+                    <>
+                      <button onClick={() => setShowReport(true)}
+                        className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                        <Flag size={13} /> Report this video
+                      </button>
+                      {reportError && <p className="text-xs text-red-500 mt-1">{reportError}</p>}
+                    </>
+                  )}
+                </div>
               </div>
             </div>
           </div>

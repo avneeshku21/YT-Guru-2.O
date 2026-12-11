@@ -19,12 +19,16 @@ function timeAgo(dateStr) {
   return `${Math.floor(days / 365)}y ago`
 }
 
-function VideoCard({ video }) {
+function VideoCard({ video, categorySlug = '', topicSlug = '' }) {
   const { youtubeId, title, thumbnail, channelName, duration, viewCount, publishedAt } = video
+
+  const watchUrl = categorySlug && topicSlug
+    ? `/watch/${youtubeId}?category=${categorySlug}&topic=${topicSlug}`
+    : `/watch/${youtubeId}`
 
   return (
     <Link
-      to={`/watch/${youtubeId}`}
+      to={watchUrl}
       className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
     >
       {/* Thumbnail */}

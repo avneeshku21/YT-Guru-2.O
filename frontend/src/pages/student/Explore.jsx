@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { LogOut, AlertCircle, SearchX, Wifi, BookOpen } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
@@ -194,7 +194,7 @@ function Explore() {
               {' '}in <span className="font-medium text-gray-600">{activeCategory?.name}</span>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-              {videos.map((v) => <VideoCard key={v.youtubeId} video={v} />)}
+              {videos.map((v) => <VideoCard key={v.youtubeId} video={v} categorySlug={category} topicSlug={topic} />)}
             </div>
             {nextPageToken && (
               <div className="flex justify-center pt-2">

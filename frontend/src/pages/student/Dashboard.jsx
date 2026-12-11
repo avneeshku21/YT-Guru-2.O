@@ -1,5 +1,5 @@
 import { useNavigate, Link } from 'react-router-dom'
-import { LogOut, BookOpen, User, Mail, GraduationCap, Sparkles, Search } from 'lucide-react'
+import { LogOut, User, Mail, GraduationCap, Sparkles, Search, BarChart2, Award } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../../components/Logo'
 
@@ -72,7 +72,7 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
 
           {/* ── Account info ── */}
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
@@ -113,18 +113,33 @@ function Dashboard() {
             </div>
           </Link>
 
-          {/* ── Coming soon card ── */}
-          <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center gap-3 min-h-[180px]">
-            <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center">
-              <BookOpen size={22} className="text-[#0866D9]" />
+          {/* ── Analytics card ── */}
+          <Link
+            to="/analytics"
+            className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center gap-3 min-h-[150px] hover:border-[#0866D9] hover:shadow-md transition-all group"
+          >
+            <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-[#0866D9] transition-colors">
+              <BarChart2 size={22} className="text-[#0866D9] group-hover:text-white transition-colors" />
             </div>
             <div>
-              <p className="font-semibold text-gray-800">Your Courses</p>
-              <p className="text-sm text-gray-400 mt-1">
-                Course features are coming soon.<br />Stay tuned!
-              </p>
+              <p className="font-semibold text-gray-800">My Analytics</p>
+              <p className="text-sm text-gray-400 mt-1">Streaks, stats & learning goals</p>
             </div>
-          </div>
+          </Link>
+
+          {/* ── Certificates card ── */}
+          <Link
+            to="/certificates"
+            className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center gap-3 min-h-[150px] hover:border-yellow-400 hover:shadow-md transition-all group"
+          >
+            <div className="w-12 h-12 rounded-full bg-yellow-50 flex items-center justify-center group-hover:bg-yellow-400 transition-colors">
+              <Award size={22} className="text-yellow-500 group-hover:text-white transition-colors" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-800">Certificates</p>
+              <p className="text-sm text-gray-400 mt-1">View & download your certificates</p>
+            </div>
+          </Link>
 
         </div>
       </main>
