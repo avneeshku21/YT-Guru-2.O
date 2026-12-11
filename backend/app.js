@@ -1,92 +1,42 @@
 import express from "express";
 import cors from "cors";
 import cookieParser from "cookie-parser";
-import authRoutes from "./routes/authRoutes.js";
-
-/**
- * Express Application Configuration
- * 
- * This file:
- * - Creates an Express application
- * - Configures middleware for parsing requests (JSON, form data, cookies)
- * - Sets up CORS for frontend-backend communication
- * - Defines routes and error handling
- * 
- * Middleware Explanation:
- * - express.json(): Parses incoming JSON request bodies
- * - express.urlencoded(): Parses form data from HTML forms
- * - cookieParser(): Parses cookies from HTTP requests
- * - cors(): Allows frontend to communicate with backend
- */
+import authRoutes  from "./routes/authRoutes.js";
+import videoRoutes from "./routes/videoRoutes.js";
+import adminRoutes from "./routes/adminRoutes.js";
 
 const app = express();
 
-// CORS Configuration
-// Allow requests from frontend with credentials (for cookies)
-app.use(
-  cors({
-    origin: process.env.CLIENT_URL || "http://localhost:5173",
-    credentials: true, // Allow cookies to be sent with requests
-  })
-);
+app.use(cors({
+  origin: process.env.CLIENT_URL || "http://localhost:5173",
+  credentials: true,
+}));
 
-// Middleware for parsing request bodies
-app.use(express.json()); // Parse JSON requests
-app.use(express.urlencoded({ extended: true })); // Parse form data
-
-// Middleware for parsing cookies
+app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 app.use(cookieParser());
 
-// Auth routes
-app.use("/api/auth", authRoutes);
+// ── Routes ───────────────────────────────────────────────────────────────
+app.use("/api/auth",   authRoutes);
+app.use("/api/videos", videoRoutes);
+app.use("/api/admin",  adminRoutes);
 
-/**
- * Health Check Route
- * GET /api/health
- * 
- * This endpoint verifies that the backend is running.
- * Used for testing and monitoring the backend status.
- */
-app.get("/api/health", (req, res) => {
-  res.json({
-    success: true,
-    message: "YT-Gurukul Backend is running successfully",
-  });
+app.get("/api/health", (_req, res) => {
+  res.json({ success: true, message: "YT-Gurukul Backend is running" });
 });
 
-/**
- * 404 Handler
- * Handles all undefined routes
- */
+// ── 404 ──────────────────────────────────────────────────────────────────
 app.use((req, res) => {
-  res.status(404).json({
-    success: false,
-    message: "Route not found",
-    path: req.originalUrl,
-  });
+  res.status(404).json({ success: false, message: "Route not found", path: req.originalUrl });
 });
 
-/**
- * Centralized Error Handling Middleware
- * 
- * This middleware catches all errors thrown in route handlers
- * and responds with a consistent error format.
- * 
- * Error Explanation:
- * - error.message: Human-readable error description
- * - error.stack: Technical stack trace (useful for debugging)
- * - statusCode: HTTP status code (500 = server error by default)
- */
-app.use((error, req, res, next) => {
+// ── Global error handler ─────────────────────────────────────────────────
+// eslint-disable-next-line no-unused-vars
+app.use((error, _req, res, _next) => {
   console.error(`✗ Error: ${error.message}`);
-
-  const statusCode = error.statusCode || 500;
-  const message = error.message || "Internal Server Error";
-
-  res.status(statusCode).json({
+  res.status(error.statusCode || 500).json({
     success: false,
-    message,
-    // Only show stack trace in development
+    message: error.message || "Internal Server Error",
     ...(process.env.NODE_ENV === "development" && { stack: error.stack }),
   });
 });

@@ -1,44 +1,20 @@
-/**
- * Load environment variables BEFORE importing anything else
- * This ensures all process.env variables are available throughout the app
- */
 import "dotenv/config";
 
 import app from "./app.js";
 import connectDB from "./config/db.js";
-
-/**
- * Server Configuration
- * 
- * This file:
- * 1. Loads environment variables using dotenv
- * 2. Imports the Express application
- * 3. Connects to MongoDB
- * 4. Starts the backend server
- * 5. Handles startup errors gracefully
- */
+import { seedContent } from "./utils/seed.js";
 
 const PORT = process.env.PORT || 5000;
 
-/**
- * Start the backend server
- * 
- * This async function:
- * - Connects to MongoDB
- * - Starts listening on the specified port
- * - Handles errors during startup
- */
 const startServer = async () => {
   try {
-    // Connect to MongoDB
     await connectDB();
+    await seedContent();          // seed categories + approved channels once
 
-    // Start listening on the port
     app.listen(PORT, () => {
-      console.log(`\n✓ Server started successfully!`);
-      console.log(`✓ Backend running at: http://localhost:${PORT}`);
-      console.log(`✓ Health check: http://localhost:${PORT}/api/health`);
-      console.log(`✓ Environment: ${process.env.NODE_ENV || "development"}\n`);
+      console.log(`\n✓ Server running at: http://localhost:${PORT}`);
+      console.log(`✓ Environment: ${process.env.NODE_ENV || "development"}`);
+      console.log(`✓ YouTube API: ${process.env.YOUTUBE_API_KEY ? "configured" : "⚠ NOT SET – add YOUTUBE_API_KEY to .env"}\n`);
     });
   } catch (error) {
     console.error(`✗ Failed to start server: ${error.message}`);
@@ -46,5 +22,4 @@ const startServer = async () => {
   }
 };
 
-// Call the function to start the server
 startServer();

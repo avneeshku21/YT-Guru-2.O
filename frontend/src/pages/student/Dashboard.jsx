@@ -1,5 +1,5 @@
-import { useNavigate } from 'react-router-dom'
-import { LogOut, BookOpen, User, Mail, GraduationCap, Sparkles } from 'lucide-react'
+import { useNavigate, Link } from 'react-router-dom'
+import { LogOut, BookOpen, User, Mail, GraduationCap, Sparkles, Search } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../../components/Logo'
 
@@ -72,7 +72,7 @@ function Dashboard() {
           </div>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
 
           {/* ── Account info ── */}
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100">
@@ -98,6 +98,20 @@ function Dashboard() {
               )}
             </div>
           </div>
+
+          {/* ── Explore videos card ── */}
+          <Link
+            to="/explore"
+            className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center gap-3 min-h-[180px] hover:border-[#0866D9] hover:shadow-md transition-all group"
+          >
+            <div className="w-12 h-12 rounded-full bg-blue-50 flex items-center justify-center group-hover:bg-[#0866D9] transition-colors">
+              <Search size={22} className="text-[#0866D9] group-hover:text-white transition-colors" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-800">Explore Videos</p>
+              <p className="text-sm text-gray-400 mt-1">Search & discover educational content</p>
+            </div>
+          </Link>
 
           {/* ── Coming soon card ── */}
           <div className="bg-white rounded-2xl p-5 shadow-sm border border-gray-100 flex flex-col items-center justify-center text-center gap-3 min-h-[180px]">
