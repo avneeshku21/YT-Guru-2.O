@@ -18,7 +18,7 @@ const Student = ({ children }) => (
   <ProtectedRoute roles={['student', 'admin']}>{children}</ProtectedRoute>
 )
 const Admin = ({ children }) => (
-  <ProtectedRoute roles={['admin']}>{children}</ProtectedRoute>
+  <ProtectedRoute roles={['admin']} useRealRole>{children}</ProtectedRoute>
 )
 
 function AppRoutes() {

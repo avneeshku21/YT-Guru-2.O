@@ -16,8 +16,8 @@ import { useAuth } from '../../hooks/useAuth'
  *     location saved in state so Login can redirect back after success.
  *   - Authenticated users whose role is not in `roles` get a 403 page.
  */
-function ProtectedRoute({ children, roles }) {
-  const { user, loading, isAuthenticated } = useAuth()
+function ProtectedRoute({ children, roles, useRealRole = false }) {
+  const { user, loading, isAuthenticated, activeRole } = useAuth()
   const location = useLocation()
 
   if (loading) {
@@ -35,7 +35,10 @@ function ProtectedRoute({ children, roles }) {
     return <Navigate to="/login" state={{ from: location }} replace />
   }
 
-  if (roles && !roles.includes(user.role)) {
+  // Admin routes always check the real role (not the previewed one)
+  const roleToCheck = useRealRole ? user.role : activeRole
+
+  if (roles && !roles.includes(roleToCheck)) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#f5f7fa]">
         <div className="text-center">

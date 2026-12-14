@@ -1,6 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { LayoutDashboard, Users, FolderOpen, ShieldCheck, LogOut, Menu, X } from 'lucide-react'
-import { useState } from 'react'
+import { LayoutDashboard, Users, FolderOpen, ShieldCheck, LogOut, Menu, X, GraduationCap, ShieldAlert } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../Logo'
 
@@ -12,12 +11,18 @@ const NAV = [
 ]
 
 function AdminSidebar({ mobileOpen, onClose }) {
-  const { logout, user } = useAuth()
+  const { logout, user, switchRole, isViewingAsStudent } = useAuth()
   const navigate = useNavigate()
  
   const handleLogout = async () => {
     await logout()
     navigate('/login', { replace: true })
+  }
+
+  const handleSwitchToStudent = () => {
+    switchRole('student')
+    onClose?.()
+    navigate('/dashboard')
   }
 
   const sidebarContent = (
@@ -30,6 +35,35 @@ function AdminSidebar({ mobileOpen, onClose }) {
             <X size={20} />
           </button>
         )}
+      </div>
+
+      {/* Role Switcher — admin only */}
+      <div className="px-3 pt-4 pb-2">
+        <p className="text-[10px] uppercase tracking-widest text-white/30 font-semibold px-1 mb-2">View As</p>
+        <div className="flex rounded-xl overflow-hidden border border-white/10 bg-white/5">
+          <button
+            onClick={() => { switchRole('admin'); navigate('/admin') }}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all cursor-pointer
+              ${!isViewingAsStudent
+                ? 'bg-white text-[#14213D]'
+                : 'text-white/50 hover:text-white/80'
+              }`}
+          >
+            <ShieldAlert size={13} />
+            Admin
+          </button>
+          <button
+            onClick={handleSwitchToStudent}
+            className={`flex-1 flex items-center justify-center gap-1.5 py-2 text-xs font-semibold transition-all cursor-pointer
+              ${isViewingAsStudent
+                ? 'bg-white text-[#14213D]'
+                : 'text-white/50 hover:text-white/80'
+              }`}
+          >
+            <GraduationCap size={13} />
+            Student
+          </button>
+        </div>
       </div>
 
       {/* Nav items */}
