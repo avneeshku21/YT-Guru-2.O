@@ -3,7 +3,7 @@ import protect, { authorizeRoles } from '../middleware/authMiddleware.js'
 import {
   getStats,
   listUsers, getUserById, suspendUser, reactivateUser, deleteUser,
-  listPending, listApproved, moderateVideo,
+  listPending, listApproved, moderateVideo, discoverVideos,
   listChannels, addChannel, toggleChannel, deleteChannel,
   listCategories, createCategory, updateCategory, deleteCategory,
   toggleCategory, addTopic, toggleTopic,
@@ -27,6 +27,9 @@ router.delete('/users/:id',                    deleteUser)
 router.get('/videos/pending',                  listPending)
 router.get('/videos/approved',                 listApproved)
 router.patch('/videos/:youtubeId/moderate',    moderateVideo)
+
+// ── Video discovery (admin proactive YouTube search) ─────────────────────
+router.get('/discover',                        discoverVideos)
 
 // ── Channel management ────────────────────────────────────────────────────
 router.get('/channels',                        listChannels)

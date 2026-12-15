@@ -1,4 +1,4 @@
-﻿import { useNavigate, Link } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { LogOut, User, Mail, GraduationCap, Sparkles, Search, BarChart2, Award } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../../components/Logo'
@@ -39,6 +39,14 @@ function Dashboard() {
   const fullName = [user?.firstName, user?.lastName].filter(Boolean).join(' ')
   const initials = [user?.firstName?.[0], user?.lastName?.[0]].filter(Boolean).join('').toUpperCase()
 
+  // Time-based greeting in Indian Standard Time (UTC+5:30)
+  const istHour = new Date(Date.now() + 5.5 * 60 * 60 * 1000).getUTCHours()
+  const greeting =
+    istHour >= 5  && istHour < 12 ? '🌅 Good Morning'   :
+    istHour >= 12 && istHour < 17 ? '☀️ Good Afternoon' :
+    istHour >= 17 && istHour < 21 ? '🌆 Good Evening'   :
+                                    '🌙 Good Night'
+
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
       {/* â”€â”€ Top nav â”€â”€ */}
@@ -76,7 +84,7 @@ function Dashboard() {
                 {initials || '?'}
               </div>
               <div>
-                <p className="text-white/70 text-sm mb-0.5">Welcome back ðŸ‘‹</p>
+                <p className="text-white/70 text-sm mb-0.5">{greeting}</p>
                 <h1 className="text-2xl font-bold">{fullName}</h1>
                 <span className="inline-block mt-1.5 text-xs font-medium bg-white/20 px-2.5 py-0.5 rounded-full capitalize">
                   {user?.role}
@@ -127,7 +135,7 @@ function Dashboard() {
                 </div>
               )}
             </div>
-            <span className="text-xs text-[#0866D9] dark:text-blue-400 font-medium">Edit profile â†’</span>
+            <span className="text-xs text-[#0866D9] dark:text-blue-400 font-medium">Edit profile &#8594;</span>
           </Link>
 
           {/* â”€â”€ Explore videos card â”€â”€ */}

@@ -1,53 +1,69 @@
-/**
- * YouTube Data API v3 service with 7-layer educational content filter.
+﻿/**
+ * YouTube Data API v3 service with multi-layer educational content filter.
  *
  * API key is read from process.env.YOUTUBE_API_KEY and NEVER sent to the
  * frontend. All YouTube requests originate from this module on the server.
  *
+ * Filter result trichotomy:
+ *   pass      – show to students immediately
+ *   uncertain – send to admin moderation queue (status = "pending")
+ *   reject    – silently discard; never shown
+ *
  * Quota costs (10 000 units/day free tier):
- *   search.list  → 100 units per call
- *   videos.list  →   1 unit per video ID
+ *   search.list → 100 units per call
+ *   videos.list →   1 unit per video ID
  *   Per search (~12 results): ~112 units → ~89 searches/day
  */
 
 import ContentConfig from '../../models/ContentConfig.js'
-import { ENTERTAINMENT_BLOCKLIST, EDU_BOOST_KEYWORDS, EDUCATIONAL_EXCEPTIONS } from '../../config/educationConfig.js'
+import {
+  ENTERTAINMENT_BLOCKLIST,
+  STRONG_ENTERTAINMENT_BLOCKLIST,
+  EDU_BOOST_KEYWORDS,
+  EDUCATIONAL_EXCEPTIONS,
+  NON_EDU_YT_CATEGORY_IDS,
+  UNCERTAIN_YT_CATEGORY_IDS,
+} from '../../config/educationConfig.js'
 
 const BASE = 'https://www.googleapis.com/youtube/v3'
 
-// ── In-process config cache (invalidated by admin updates) ───────────────
-let _blocklist   = null   // loaded from DB, falls back to static config
-let _eduKeywords = null
-let _cacheTs     = 0
+// ── In-process config cache (invalidated by admin updates) ─────────────────
+let _blocklist       = null
+let _strongBlocklist = null
+let _eduKeywords     = null
+let _cacheTs         = 0
 const CONFIG_TTL = 10 * 60 * 1000  // 10 minutes
 
 async function getFilterConfig() {
-  if (_blocklist && _eduKeywords && Date.now() - _cacheTs < CONFIG_TTL) {
-    return { blocklist: _blocklist, eduKeywords: _eduKeywords }
+  if (_blocklist && _strongBlocklist && _eduKeywords && Date.now() - _cacheTs < CONFIG_TTL) {
+    return { blocklist: _blocklist, strongBlocklist: _strongBlocklist, eduKeywords: _eduKeywords }
   }
   try {
-    const [blEntry, eduEntry] = await Promise.all([
+    const [blEntry, sbEntry, eduEntry] = await Promise.all([
       ContentConfig.findOne({ key: 'entertainment_blocklist' }).lean(),
+      ContentConfig.findOne({ key: 'strong_entertainment_blocklist' }).lean(),
       ContentConfig.findOne({ key: 'edu_boost_keywords' }).lean(),
     ])
-    _blocklist   = blEntry?.items?.length  ? blEntry.items  : ENTERTAINMENT_BLOCKLIST
-    _eduKeywords = eduEntry?.items?.length ? eduEntry.items : EDU_BOOST_KEYWORDS
-    _cacheTs     = Date.now()
+    _blocklist       = blEntry?.items?.length  ? blEntry.items  : ENTERTAINMENT_BLOCKLIST
+    _strongBlocklist = sbEntry?.items?.length  ? sbEntry.items  : STRONG_ENTERTAINMENT_BLOCKLIST
+    _eduKeywords     = eduEntry?.items?.length ? eduEntry.items : EDU_BOOST_KEYWORDS
+    _cacheTs         = Date.now()
   } catch {
-    _blocklist   = ENTERTAINMENT_BLOCKLIST
-    _eduKeywords = EDU_BOOST_KEYWORDS
+    _blocklist       = ENTERTAINMENT_BLOCKLIST
+    _strongBlocklist = STRONG_ENTERTAINMENT_BLOCKLIST
+    _eduKeywords     = EDU_BOOST_KEYWORDS
   }
-  return { blocklist: _blocklist, eduKeywords: _eduKeywords }
+  return { blocklist: _blocklist, strongBlocklist: _strongBlocklist, eduKeywords: _eduKeywords }
 }
 
-/** Call this after admin updates the config so the cache is refreshed immediately. */
 export function invalidateFilterCache() {
-  _blocklist = null
-  _eduKeywords = null
-  _cacheTs = 0
+  _blocklist       = null
+  _strongBlocklist = null
+  _eduKeywords     = null
+  _cacheTs         = 0
 }
 
-// ── Duration helper ───────────────────────────────────────────────────────
+// ── Duration helper ──────────────────────────────────────────────────────────
 export function formatDuration(iso = '') {
   const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
   if (!m) return '0:00'
@@ -56,7 +72,14 @@ export function formatDuration(iso = '') {
   return `${min}:${String(sec).padStart(2,'0')}`
 }
 
-// ── Low-level HTTP wrapper ────────────────────────────────────────────────
+/** Parse ISO 8601 duration string to total seconds. */
+function parseDurationSeconds(iso = '') {
+  const m = iso.match(/PT(?:(\d+)H)?(?:(\d+)M)?(?:(\d+)S)?/)
+  if (!m) return 0
+  return Number(m[1] || 0) * 3600 + Number(m[2] || 0) * 60 + Number(m[3] || 0)
+}
+
+// ── Low-level HTTP wrapper ───────────────────────────────────────────────────
 async function ytFetch(endpoint, params = {}) {
   const key = process.env.YOUTUBE_API_KEY
   if (!key) throw Object.assign(new Error('YOUTUBE_API_KEY is not configured.'), { code: 'NO_KEY' })
@@ -71,15 +94,15 @@ async function ytFetch(endpoint, params = {}) {
   if (!res.ok) {
     const reason  = json?.error?.errors?.[0]?.reason || 'unknown'
     const message = json?.error?.message || `YouTube API error ${res.status}`
-    const err = new Error(message)
-    err.code   = reason === 'quotaExceeded' ? 'QUOTA_EXCEEDED' : 'YT_ERROR'
-    err.status = res.status
+    const err     = new Error(message)
+    err.code      = reason === 'quotaExceeded' ? 'QUOTA_EXCEEDED' : 'YT_ERROR'
+    err.status    = res.status
     throw err
   }
   return json
 }
 
-// ── Video normaliser ──────────────────────────────────────────────────────
+// ── Video normaliser ─────────────────────────────────────────────────────────
 function normalizeVideo(item) {
   const s  = item.snippet || {}
   const cd = item.contentDetails || {}
@@ -94,6 +117,7 @@ function normalizeVideo(item) {
     channelName:       s.channelTitle || '',
     rawDuration:       cd.duration || '',
     duration:          formatDuration(cd.duration || ''),
+    durationSeconds:   parseDurationSeconds(cd.duration || ''),
     publishedAt:       s.publishedAt || null,
     viewCount:         Number(st.viewCount || 0),
     likeCount:         Number(st.likeCount || 0),
@@ -103,80 +127,164 @@ function normalizeVideo(item) {
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 7-LAYER CONTENT FILTER
+// MULTI-LAYER CONTENT FILTER
+//
+// Returns one of three outcomes:
+//   { result: 'pass',      reason }   → show to students
+//   { result: 'uncertain', reason }   → send to admin moderation queue
+//   { result: 'reject',    reason }   → silently discard
 // ═══════════════════════════════════════════════════════════════════════════
 
-/**
- * Layer 3 – Metadata relevance.
- * Returns true if title or description contains an educational boost keyword.
- */
-function passesMetadataCheck(video, eduKeywords) {
-  const text = `${video.title} ${video.description}`.toLowerCase()
-  return eduKeywords.some((kw) => text.includes(kw.toLowerCase()))
+/** Escape special regex chars in a term. */
+function escRe(s) { return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') }
+
+/** Whole-word check in a string. */
+function wordMatch(term, text) {
+  return new RegExp(`(?:^|\\W)${escRe(term.toLowerCase())}(?:\\W|$)`).test(text)
 }
 
 /**
- * Layer 4 – Entertainment filter (context-aware).
- *
- * Does NOT block a video simply because one blocked word appears.
- * Rules:
- *   a) If title contains an educational exception phrase → always allow.
- *   b) If title contains 2+ distinct blocklist terms → reject.
- *   c) If title STARTS WITH or is DOMINATED BY a strong entertainment term → reject.
- *   d) Single weak blocklist term in description only → allow.
+ * Layer A – YouTube category ID.
+ * Videos categorised by YouTube itself as Music (10), Gaming (20),
+ * Entertainment (24), or Sports (17) are rejected immediately.
+ * "Howto & Style" (26) and "People & Blogs" (22) are uncertain.
  */
-function passesEntertainmentFilter(video, blocklist) {
+function checkYtCategory(video) {
+  const catId = video.youtubeCategoryId
+  if (!catId) return { result: 'unknown' }
+  if (NON_EDU_YT_CATEGORY_IDS.has(catId))     return { result: 'reject',    reason: `yt_category_${catId}` }
+  if (UNCERTAIN_YT_CATEGORY_IDS.has(catId))   return { result: 'uncertain', reason: `yt_category_${catId}_uncertain` }
+  return { result: 'pass', reason: 'yt_category_ok' }
+}
+
+/**
+ * Layer B – Very short videos (Shorts).
+ * Videos under 65 seconds are YouTube Shorts, mostly entertainment.
+ * We flag them as "uncertain" rather than outright reject to avoid
+ * discarding rare genuine short educational snippets.
+ */
+function checkDuration(video) {
+  if (video.durationSeconds > 0 && video.durationSeconds < 65) {
+    return { result: 'uncertain', reason: 'short_video_possible_shorts' }
+  }
+  return { result: 'pass', reason: 'duration_ok' }
+}
+
+/**
+ * Layer C – Strong blocklist.
+ * Any single match from STRONG_ENTERTAINMENT_BLOCKLIST in the title
+ * causes immediate rejection – these terms are unambiguously non-educational.
+ */
+function checkStrongBlocklist(title, strongBlocklist) {
+  for (const term of strongBlocklist) {
+    if (wordMatch(term, title)) {
+      return { result: 'reject', reason: `strong_block:${term}` }
+    }
+  }
+  return { result: 'pass', reason: 'no_strong_block' }
+}
+
+/**
+ * Layer D – Educational signal check (title + description).
+ *
+ * Title signal (strong): any EDU keyword in the video TITLE → confident pass.
+ * Description signal (soft): keyword only in description → soft pass.
+ *   Soft pass is used when the title alone is ambiguous (e.g., Hindi-language
+ *   titles from educational channels like "Chai aur Code").
+ * No signal anywhere → uncertain (admin review).
+ */
+function checkEduSignal(video, eduKeywords) {
+  const title = video.title.toLowerCase()
+  const desc  = (video.description || '').toLowerCase()
+
+  // Strong signal: keyword in title
+  if (eduKeywords.some((kw) => title.includes(kw.toLowerCase()))) {
+    return { result: 'pass', reason: 'edu_title_signal' }
+  }
+
+  // Soft signal: keyword in description — still a pass, but reason differs
+  if (desc.length > 20 && eduKeywords.some((kw) => desc.includes(kw.toLowerCase()))) {
+    return { result: 'pass', reason: 'edu_desc_signal' }
+  }
+
+  // No signal → uncertain; admin reviews these
+  return { result: 'uncertain', reason: 'no_edu_signal' }
+}
+
+/**
+ * Layer E – Entertainment blocklist (context-aware).
+ * 2+ hits in the title → reject.
+ * 1 hit is acceptable unless combined with no edu title signal.
+ * Educational exceptions override everything.
+ */
+function checkEntertainmentBlocklist(video, blocklist) {
   const title = video.title.toLowerCase()
   const text  = `${video.title} ${video.description}`.toLowerCase()
 
-  // (a) Educational exception overrides everything
+  // Exceptions override everything
   for (const ex of EDUCATIONAL_EXCEPTIONS) {
-    if (text.includes(ex.toLowerCase())) return true
+    if (text.includes(ex.toLowerCase())) return { result: 'pass', reason: 'edu_exception' }
   }
 
-  // Count distinct blocklist matches in TITLE only
   let titleHits = 0
   for (const term of blocklist) {
-    const t = term.toLowerCase()
-    // Whole-word boundary check in title
-    if (new RegExp(`(?:^|\\W)${t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?:\\W|$)`).test(title)) {
-      titleHits++
-    }
-    if (titleHits >= 2) return false   // (b)
+    if (wordMatch(term, title)) titleHits++
+    if (titleHits >= 2) return { result: 'reject', reason: 'entertainment_2hits' }
   }
 
-  // (c) Strong terms that dominate the title
-  const STRONG = ['comedy', 'prank', 'funny video', 'vlog', 'reaction to', 'mukbang', 'asmr', 'gossip']
-  for (const s of STRONG) {
-    if (title.startsWith(s) || title.includes(`| ${s}`) || title.includes(`- ${s}`)) return false
-  }
+  if (titleHits === 1) return { result: 'uncertain', reason: 'entertainment_1hit' }
 
-  return true
+  return { result: 'pass', reason: 'no_entertainment_signal' }
 }
 
 /**
- * Run all 7 filter layers against one video.
- * Returns { pass: boolean, reason: string }
+ * Run all filter layers for one video.
+ * Approved-channel videos bypass Layers C–E (but still checked for
+ * YouTube category and duration to catch mis-categorised uploads).
  *
- * Layer 1 – Category validation        (done by controller before calling here)
- * Layer 2 – Search query validation    (done by controller – uses predefined searchQuery)
- * Layer 3 – Metadata relevance         (title/description EDU keywords)
- * Layer 4 – Entertainment filter       (context-aware blocklist)
- * Layer 5 – Channel approval           (approved channels pass automatically)
- * Layer 6 – Admin moderation           (rejected videos excluded by controller)
- * Layer 7 – Duplicate prevention       (upsert in controller)
+ * Returns: { result: 'pass'|'uncertain'|'reject', reason: string }
  */
-export function applyContentFilters(video, { approvedChannelIds, blocklist, eduKeywords }) {
-  // Layer 5 – Approved channel → automatic pass (trusted source)
-  if (approvedChannelIds.has(video.channelId)) return { pass: true, reason: 'approved_channel' }
+export function applyContentFilters(video, { approvedChannelIds, blocklist, strongBlocklist, eduKeywords }) {
+  const isApprovedChannel = approvedChannelIds.has(video.channelId)
 
-  // Layer 3 – Must have educational signal in metadata
-  if (!passesMetadataCheck(video, eduKeywords)) return { pass: false, reason: 'no_edu_signal' }
+  // Layer A – YouTube category (applied to ALL videos, including approved channels)
+  const catCheck = checkYtCategory(video)
+  if (catCheck.result === 'reject') return catCheck
 
-  // Layer 4 – Must not be entertainment content
-  if (!passesEntertainmentFilter(video, blocklist)) return { pass: false, reason: 'entertainment' }
+  // Layer B – Very short video (applied to ALL videos)
+  const durCheck = checkDuration(video)
+  if (durCheck.result === 'uncertain' && !isApprovedChannel) return durCheck
 
-  return { pass: true, reason: 'edu_content' }
+  // Approved-channel shortcut: pass after category & duration check
+  if (isApprovedChannel) return { result: 'pass', reason: 'approved_channel' }
+
+  // Layer C – Strong blocklist (non-approved channels only)
+  const strongCheck = checkStrongBlocklist(video.title, strongBlocklist)
+  if (strongCheck.result === 'reject') return strongCheck
+
+  // Layer D – Edu signal in title or description (non-approved channels)
+  const eduCheck = checkEduSignal(video, eduKeywords)
+
+  // Layer E – Entertainment blocklist
+  const entCheck = checkEntertainmentBlocklist(video, blocklist)
+  if (entCheck.result === 'reject') return entCheck
+
+  // If entertainment has 1 hit AND no edu signal → reject
+  if (entCheck.result === 'uncertain' && eduCheck.result === 'uncertain') {
+    return { result: 'reject', reason: 'entertainment_hit_no_edu_signal' }
+  }
+
+  // If no edu signal but no entertainment hits → uncertain (admin review)
+  if (eduCheck.result === 'uncertain') {
+    return { result: 'uncertain', reason: 'no_edu_signal' }
+  }
+
+  // If entertainment has 1 hit but edu signal present → uncertain
+  if (entCheck.result === 'uncertain') {
+    return { result: 'uncertain', reason: 'entertainment_1hit_needs_review' }
+  }
+
+  return { result: 'pass', reason: 'edu_content' }
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -184,15 +292,13 @@ export function applyContentFilters(video, { approvedChannelIds, blocklist, eduK
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * Search YouTube using a predefined educational search query.
- * The query comes from a topic's searchQuery field – never raw user input.
- * For the text-search endpoint, the query is sanitized by the controller.
+ * Search YouTube for educational content.
+ * The query must be pre-validated by the controller before calling here.
  */
-export async function searchVideos({ query, pageToken = '', maxResults = 12, videoDuration } = {}) {
+export async function searchVideos({ query, pageToken = '', maxResults = 12, videoDuration, channelId } = {}) {
   const q = query?.trim()
   if (!q) throw new Error('Search query is required.')
 
-  // Step 1 – search.list (100 quota units)
   const searchData = await ytFetch('search', {
     part:              'snippet',
     type:              'video',
@@ -202,12 +308,12 @@ export async function searchVideos({ query, pageToken = '', maxResults = 12, vid
     maxResults,
     pageToken:         pageToken || undefined,
     videoDuration:     ['short','medium','long'].includes(videoDuration) ? videoDuration : undefined,
+    channelId:         channelId || undefined,   // restrict to specific channel when provided
   })
 
   const ids = (searchData.items || []).map((i) => i.id?.videoId).filter(Boolean)
   if (!ids.length) return { videos: [], nextPageToken: null, totalResults: 0 }
 
-  // Step 2 – videos.list for duration + statistics (~1 unit per ID)
   const detailData = await ytFetch('videos', {
     part: 'snippet,contentDetails,statistics',
     id:   ids.join(','),
@@ -221,8 +327,88 @@ export async function searchVideos({ query, pageToken = '', maxResults = 12, vid
 }
 
 /**
- * Fetch full details for a single video by YouTube ID.
+ * Search YouTube for a channel by name or handle.
+ * Returns the best-matching channel's metadata, or null if not found.
+ * Quota cost: 100 units (search.list).
  */
+export async function searchChannel(query) {
+  const q = query?.trim().replace(/^@/, '')  // strip leading @ for search
+  if (!q) return null
+
+  const data = await ytFetch('search', {
+    part:       'snippet',
+    type:       'channel',
+    q,
+    maxResults: 3,
+  })
+
+  const item = data.items?.[0]
+  if (!item) return null
+
+  return {
+    channelId:   item.snippet.channelId,
+    channelName: item.snippet.channelTitle,
+    description: (item.snippet.description || '').slice(0, 300),
+    thumbnail:   item.snippet.thumbnails?.default?.url || '',
+  }
+}
+
+/**
+ * Fetch recent uploads from a specific YouTube channel.
+ *
+ * Uses the channel's uploads playlist to avoid a separate `search` quota cost.
+ * Quota: 1 (channels.list) + 1 (playlistItems.list) + 1 (videos.list) = ~3 units.
+ *
+ * @param {string} channelId   The YouTube channel ID
+ * @param {object} opts
+ * @param {number} opts.maxResults  Max videos to fetch (default 12)
+ * @param {string} opts.pageToken   Pagination token
+ */
+export async function getChannelVideos(channelId, { maxResults = 12, pageToken = '' } = {}) {
+  if (!channelId) throw new Error('channelId is required.')
+
+  // Step 1 – get the channel's uploads playlist ID
+  const channelData = await ytFetch('channels', {
+    part: 'snippet,contentDetails',
+    id:   channelId,
+  })
+
+  const channelItem = channelData.items?.[0]
+  if (!channelItem) return { videos: [], nextPageToken: null, channelName: '' }
+
+  const uploadsPlaylistId = channelItem.contentDetails?.relatedPlaylists?.uploads
+  if (!uploadsPlaylistId) return { videos: [], nextPageToken: null, channelName: channelItem.snippet?.title || '' }
+
+  // Step 2 – list items from the uploads playlist
+  const playlistData = await ytFetch('playlistItems', {
+    part:       'contentDetails',
+    playlistId: uploadsPlaylistId,
+    maxResults,
+    pageToken:  pageToken || undefined,
+  })
+
+  const videoIds = (playlistData.items || [])
+    .map((i) => i.contentDetails?.videoId)
+    .filter(Boolean)
+
+  if (!videoIds.length) {
+    return { videos: [], nextPageToken: playlistData.nextPageToken || null, channelName: channelItem.snippet?.title || '' }
+  }
+
+  // Step 3 – fetch full video details
+  const detailData = await ytFetch('videos', {
+    part: 'snippet,contentDetails,statistics',
+    id:   videoIds.join(','),
+  })
+
+  return {
+    videos:       (detailData.items || []).map(normalizeVideo),
+    nextPageToken: playlistData.nextPageToken || null,
+    channelName:   channelItem.snippet?.title || '',
+  }
+}
+
+/** Fetch full details for a single video by YouTube ID. */
 export async function getVideoDetails(videoId) {
   const data = await ytFetch('videos', {
     part: 'snippet,contentDetails,statistics',
@@ -234,16 +420,61 @@ export async function getVideoDetails(videoId) {
 
 /**
  * Run filters on a batch of raw YouTube results.
- * Returns only videos that passed all applicable layers.
+ *
+ * Returns:
+ *   passed    – videos cleared to show students
+ *   uncertain – videos that need admin review (status = "pending")
+ *   rejected  – videos silently discarded
  */
 export async function filterVideos(rawVideos, { approvedChannelIds, rejectedIds }) {
-  const { blocklist, eduKeywords } = await getFilterConfig()
+  const { blocklist, strongBlocklist, eduKeywords } = await getFilterConfig()
 
-  return rawVideos
-    .filter((v) => !rejectedIds.has(v.youtubeId))          // Layer 6 – moderation
-    .map((v) => {
-      const { pass, reason } = applyContentFilters(v, { approvedChannelIds, blocklist, eduKeywords })
-      return pass ? { ...v, isApprovedChannel: approvedChannelIds.has(v.channelId), filterReason: reason } : null
+  const passed    = []
+  const uncertain = []
+
+  for (const v of rawVideos) {
+    // Layer 6 – admin-rejected: always discard
+    if (rejectedIds.has(v.youtubeId)) continue
+
+    const { result, reason } = applyContentFilters(v, {
+      approvedChannelIds,
+      blocklist,
+      strongBlocklist,
+      eduKeywords,
     })
-    .filter(Boolean)
+
+    if (result === 'pass') {
+      passed.push({ ...v, isApprovedChannel: approvedChannelIds.has(v.channelId), filterReason: reason })
+    } else if (result === 'uncertain') {
+      uncertain.push({ ...v, filterReason: reason })
+    }
+    // 'reject' → silently dropped
+  }
+
+  return { passed, uncertain }
+}
+
+/**
+ * Analyze a batch of raw YouTube results for ADMIN use.
+ * Unlike filterVideos, this returns ALL videos annotated with their
+ * filter result and reason so an admin can make informed approve/reject decisions.
+ * Nothing is silently dropped.
+ */
+export async function analyzeVideos(rawVideos, { approvedChannelIds }) {
+  const { blocklist, strongBlocklist, eduKeywords } = await getFilterConfig()
+
+  return rawVideos.map((v) => {
+    const { result, reason } = applyContentFilters(v, {
+      approvedChannelIds,
+      blocklist,
+      strongBlocklist,
+      eduKeywords,
+    })
+    return {
+      ...v,
+      filterResult:      result,   // 'pass' | 'uncertain' | 'reject'
+      filterReason:      reason,
+      isApprovedChannel: approvedChannelIds.has(v.channelId),
+    }
+  })
 }

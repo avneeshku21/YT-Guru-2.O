@@ -230,6 +230,7 @@ function Explore() {
   const [searchLoadMore, setSearchLoadMore] = useState(false)
   const [searchError,    setSearchError]    = useState(null)
   const [searchFetched,  setSearchFetched]  = useState(false)
+  const [searchChannel,  setSearchChannel]  = useState(null)  // { id, name } when channel search
 
   // ── Browse mode state ──────────────────────────────────────────────────
   const [browseCategory, setBrowseCategory] = useState(searchParams.get('category') || '')
@@ -262,12 +263,13 @@ function Explore() {
   // ── Fetch text-search results ──────────────────────────────────────────
   const runSearch = useCallback(async (q, cat, dur, token = '') => {
     if (token) { setSearchLoadMore(true) }
-    else       { setSearchLoading(true); setSearchError(null); setSearchFetched(false) }
+    else       { setSearchLoading(true); setSearchError(null); setSearchFetched(false); setSearchChannel(null) }
     try {
       const result = await videoService.textSearch({ q, category: cat, duration: dur, pageToken: token })
       if (token) setSearchResults((p) => [...p, ...(result.videos || [])])
       else       setSearchResults(result.videos || [])
       setSearchToken(result.nextPageToken || null)
+      if (result.channel) setSearchChannel(result.channel)
     } catch (err) {
       setSearchError(err.response?.data?.message || 'Failed to search videos. Please try again.')
       if (!token) setSearchResults([])
@@ -360,7 +362,7 @@ function Explore() {
             initialValue={searchQuery}
             onSearch={handleSearch}
             loading={searchLoading}
-            placeholder="Search by title, keywords, or channel name…"
+            placeholder="Search by keyword, topic, or channel (@chaiaurcode, @nesoacademy…)"
           />
           {/* Filter row – only shown while in search mode */}
           {mode === 'search' && categories.length > 0 && (
@@ -388,9 +390,13 @@ function Explore() {
             ) : searchFetched ? (
               <>
                 <p className="text-xs text-gray-400 dark:text-slate-500">
-                  Showing <span className="font-medium text-gray-600 dark:text-slate-300">{searchResults.length}</span> educational
-                  video{searchResults.length !== 1 ? 's' : ''} for &ldquo;<span className="font-medium text-gray-600 dark:text-slate-300">{searchQuery}</span>&rdquo;
-                  {filterCatName && <> in <span className="font-medium text-gray-600 dark:text-slate-300">{filterCatName}</span></>}
+                  {searchChannel
+                    ? <>Showing <span className="font-medium text-gray-600 dark:text-slate-300">{searchResults.length}</span> videos from channel <span className="font-medium text-[#0866D9] dark:text-blue-400">{searchChannel.name}</span></>
+                    : <>Showing <span className="font-medium text-gray-600 dark:text-slate-300">{searchResults.length}</span> educational
+                      video{searchResults.length !== 1 ? 's' : ''} for &ldquo;<span className="font-medium text-gray-600 dark:text-slate-300">{searchQuery}</span>&rdquo;
+                      {filterCatName && <> in <span className="font-medium text-gray-600 dark:text-slate-300">{filterCatName}</span></>}
+                    </>
+                  }
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
                   {searchResults.map((v) => <VideoCard key={v.youtubeId} video={v} />)}

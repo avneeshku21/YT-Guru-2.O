@@ -7,6 +7,22 @@ import Certificate from '../models/Certificate.js'
 import Progress from '../models/Progress.js'
 import { detailCache, searchCache } from '../utils/cache.js'
 import { invalidateFilterCache } from './videoController.js'
+import { searchVideos, getVideoDetails, analyzeVideos } from '../services/youtube/youtubeService.js'
+
+const handleYtError = (res, err) => {
+  if (err.code === 'NO_KEY')         return res.status(503).json({ success: false, message: 'YouTube API is not configured.' })
+  if (err.code === 'QUOTA_EXCEEDED') return res.status(503).json({ success: false, message: 'Daily YouTube quota reached. Try again tomorrow.' })
+  console.error('Admin YouTube error:', err.message)
+  return res.status(502).json({ success: false, message: 'Could not reach YouTube. Please try again shortly.' })
+}
+
+// EDU context terms – ensures admin search queries have educational bias
+const EDU_SIGNALS_ADMIN = [
+  'tutorial', 'course', 'lecture', 'programming', 'coding', 'python', 'javascript',
+  'java', 'react', 'node', 'sql', 'html', 'css', 'data science', 'machine learning',
+  'ai', 'web development', 'algorithm', 'computer science', 'mathematics', 'science',
+  'engineering', 'gate', 'exam', 'study', 'lesson', 'learn', 'beginner', 'advanced',
+]
 
 /* ══════════════════════════════════════════════
    PLATFORM STATS
@@ -265,14 +281,22 @@ export const listApproved = async (req, res) => {
 export const moderateVideo = async (req, res) => {
   const { youtubeId } = req.params
   const { status, reason = '' } = req.body
-  if (!['approved', 'rejected'].includes(status))
-    return res.status(400).json({ success: false, message: 'status must be "approved" or "rejected".' })
+
+  if (!['approved', 'rejected', 'pending'].includes(status))
+    return res.status(400).json({ success: false, message: 'status must be "approved", "rejected", or "pending".' })
 
   try {
-    const video = await Video.findOne({ youtubeId })
-    if (!video) return res.status(404).json({ success: false, message: 'Video not found in queue.' })
+    let video = await Video.findOne({ youtubeId })
 
-    video.status          = status
+    if (!video) {
+      // Video not in DB yet (discovered via admin search) – fetch from YouTube and create
+      const ytVideo = await getVideoDetails(youtubeId)
+      if (!ytVideo) return res.status(404).json({ success: false, message: 'Video not found on YouTube.' })
+      video = new Video({ ...ytVideo, status })
+    } else {
+      video.status = status
+    }
+
     video.rejectionReason = status === 'rejected' ? reason : ''
     video.reviewedBy      = req.user._id
     video.reviewedAt      = new Date()
@@ -282,7 +306,80 @@ export const moderateVideo = async (req, res) => {
     searchCache.clear()
     return res.json({ success: true, message: `Video ${status}.`, video })
   } catch (err) {
+    console.error('moderateVideo error:', err.message)
     return res.status(500).json({ success: false, message: err.message })
+  }
+}
+
+/* ══════════════════════════════════════════════
+   ADMIN VIDEO DISCOVERY
+   ══════════════════════════════════════════════ */
+
+/**
+ * GET /api/admin/discover?q=search_query&pageToken=
+ *
+ * Searches YouTube for educational content and returns ALL results
+ * annotated with per-video filter scores so the admin can make
+ * informed approve/reject decisions.
+ *
+ * Unlike the student search, nothing is silently dropped – the admin
+ * sees pass / uncertain / reject results so they can curate the library.
+ */
+export const discoverVideos = async (req, res) => {
+  const rawQuery  = (req.query.q         || '').trim()
+  const pageToken = (req.query.pageToken || '').trim()
+
+  if (!rawQuery || rawQuery.length < 2) {
+    return res.status(400).json({ success: false, message: 'Search query must be at least 2 characters.' })
+  }
+  if (rawQuery.length > 100) {
+    return res.status(400).json({ success: false, message: 'Query must be 100 characters or less.' })
+  }
+
+  // Sanitize
+  const sanitized = rawQuery.replace(/<[^>]*>/g, '').replace(/[<>"'`]/g, '').replace(/\s+/g, ' ').trim()
+
+  // Add educational bias if no edu signal
+  const hasEduSignal = EDU_SIGNALS_ADMIN.some((s) => sanitized.toLowerCase().includes(s))
+  const finalQuery   = hasEduSignal ? sanitized : `${sanitized} tutorial`
+
+  try {
+    // Fetch from YouTube (server-side – API key never leaves the backend)
+    const ytResult = await searchVideos({ query: finalQuery, pageToken, maxResults: 12 })
+
+    if (!ytResult.videos.length) {
+      return res.json({ success: true, videos: [], nextPageToken: null, totalResults: 0, query: sanitized })
+    }
+
+    // Get approved channel IDs for filter context
+    const approvedChannels   = await Channel.find({ isApproved: true }).select('channelId').lean()
+    const approvedChannelIds = new Set(approvedChannels.map((c) => c.channelId))
+
+    // Annotate ALL videos with filter scores (admin sees everything)
+    const annotated = await analyzeVideos(ytResult.videos, { approvedChannelIds })
+
+    // Overlay existing DB status on each result
+    const youtubeIds    = annotated.map((v) => v.youtubeId)
+    const existingVids  = await Video.find({ youtubeId: { $in: youtubeIds } })
+      .select('youtubeId status rejectionReason').lean()
+    const existingMap   = {}
+    existingVids.forEach((v) => { existingMap[v.youtubeId] = { status: v.status, rejectionReason: v.rejectionReason } })
+
+    const videos = annotated.map((v) => ({
+      ...v,
+      existingStatus:        existingMap[v.youtubeId]?.status        || 'new',
+      existingRejectReason:  existingMap[v.youtubeId]?.rejectionReason || '',
+    }))
+
+    return res.json({
+      success:       true,
+      videos,
+      nextPageToken: ytResult.nextPageToken,
+      totalResults:  ytResult.totalResults,
+      query:         sanitized,
+    })
+  } catch (err) {
+    return handleYtError(res, err)
   }
 }
 

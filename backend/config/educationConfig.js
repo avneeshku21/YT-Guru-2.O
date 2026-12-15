@@ -1,13 +1,13 @@
-/**
- * educationConfig.js – Single source of truth for all educational categories,
+﻿/**
+ * educationConfig.js – Single source of truth for educational categories,
  * topics, and content filtering rules.
  *
- * This file is used ONLY for seeding the database. After seeding,
- * admins can modify categories, topics, keywords, and the blocklist
- * directly in MongoDB via the admin API without touching this file.
+ * This file is used ONLY for seeding the database on first startup.
+ * After seeding, admins can edit all lists via the admin API without
+ * touching this file or restarting the server.
  */
 
-// ── 10 Educational Categories with predefined topic search queries ────────
+// ── 10 Educational Categories with predefined topic search queries ─────────
 export const EDUCATION_CATEGORIES = [
   {
     name: 'Programming',
@@ -144,37 +144,152 @@ export const EDUCATION_CATEGORIES = [
   },
 ]
 
-// ── Entertainment blocklist (context-aware filtering) ─────────────────────
-// These terms signal entertainment/non-educational content.
-// They are checked against VIDEO TITLES only, with context exceptions below.
+// ═══════════════════════════════════════════════════════════════════════════
+// ENTERTAINMENT BLOCKLIST
+// Context-aware: a video needs 2+ hits from this list to be rejected.
+// (Single strong-list hit is enough – see STRONG_ENTERTAINMENT_BLOCKLIST.)
+// ═══════════════════════════════════════════════════════════════════════════
 export const ENTERTAINMENT_BLOCKLIST = [
-  'comedy', 'standup', 'stand up comedy', 'prank', 'pranks', 'funny video',
-  'funny moments', 'try not to laugh', 'meme', 'memes',
-  'gaming', 'gameplay', "let's play", 'game walkthrough', 'game review',
-  'music video', 'official music', 'song lyrics', 'dance video', 'dance moves',
-  'movie review', 'movie trailer', 'web series', 'tv series',
-  'celebrity', 'gossip', 'reaction video', 'reacting to', 'roast video', 'roasting',
-  'daily vlog', 'travel vlog', 'vlog', 'mukbang', 'asmr',
+  // Comedy / humour
+  'comedy', 'standup', 'stand up comedy', 'stand-up comedy', 'stand up show',
+  'funny video', 'funny moments', 'try not to laugh', 'laugh challenge',
+  'hilarious', 'roast', 'roasting', 'roast battle',
+  // Pranks
+  'prank', 'pranks', 'prank video', 'pranked', 'social experiment prank',
+  // Memes / viral
+  'meme', 'memes', 'meme compilation', 'viral video', 'viral moments',
+  'trending shorts', '#shorts comedy',
+  // Gaming
+  'gaming', 'gameplay', "let's play", 'lets play', 'game walkthrough',
+  'game review', 'game trailer', 'speedrun', 'playthrough', 'gaming moments',
+  'gaming highlights', 'live gaming', 'stream highlights',
+  // Music / songs
+  'music video', 'official music', 'official video', 'song lyrics',
+  'lyric video', 'dance video', 'dance moves', 'dance cover', 'dance challenge',
+  'album review', 'music review', 'song reaction', 'new song',
+  // Movies / web series
+  'movie review', 'movie trailer', 'film trailer', 'web series', 'tv series',
+  'tv show', 'series review', 'episode review', 'movie clip', 'film clip',
+  'ott review', 'web series episode', 'binge watch',
+  // Celebrity / gossip / reaction
+  'celebrity', 'gossip', 'reaction video', 'reacting to', 'my reaction',
+  'watching for the first time', 'first reaction', 'celebrity gossip',
+  'bollywood gossip', 'hollywood gossip', 'celebrity news',
+  // Vlogs / lifestyle
+  'daily vlog', 'travel vlog', 'vlog', 'lifestyle vlog', 'day in my life',
+  'morning routine', 'night routine', 'weekly vlog', 'travel diary',
+  'city tour', 'food tour',
+  // Food
+  'mukbang', 'eating show', 'food challenge', 'spicy food challenge',
+  // ASMR / relaxation
+  'asmr', 'asmr video', 'relaxing video', 'sleep music', 'meditation music',
+  // Sports / entertainment
   'sports highlights', 'match highlights', 'cricket highlights', 'football highlights',
-  'unboxing', 'challenge video', 'viral video', 'trending shorts',
+  'ipl highlights', 'match recap',
+  // Miscellaneous entertainment
+  'unboxing', 'challenge video', 'challenge accepted', 'tik tok compilation',
+  'instagram reels', 'short film', 'fan made', 'fan film',
+  'product review', 'haul video', 'shopping haul', 'makeup tutorial',
+  'beauty tips', 'skincare routine', 'fitness motivation', 'body transformation',
 ]
 
-// Terms in titles that override blocklist (never block these)
+// ═══════════════════════════════════════════════════════════════════════════
+// STRONG ENTERTAINMENT BLOCKLIST
+// A single match in the VIDEO TITLE is enough to reject immediately.
+// These are unambiguously non-educational high-confidence terms.
+// ═══════════════════════════════════════════════════════════════════════════
+export const STRONG_ENTERTAINMENT_BLOCKLIST = [
+  // Music – unambiguous
+  'official music video', 'official audio', 'official song', 'music video ft',
+  'ft. official', 'lyrics video', 'full song hd', 'new song 2024', 'new song 2025',
+  'album launch', 'song release',
+  // Bollywood / regional entertainment
+  'bollywood songs', 'bollywood movie', 'hindi song', 'punjabi song',
+  'bhojpuri song', 'telugu song', 'tamil song', 'kannada song', 'malayalam song',
+  'full movie', 'full film', 'movie scene', 'movie scenes',
+  // Clear gaming
+  'gameplay video', 'game lets play', 'gaming live', 'gaming stream',
+  'free fire gameplay', 'pubg gameplay', 'minecraft gameplay',
+  // Clear reality-TV / entertainment
+  'bigg boss', 'kbc episode', 'indian idol', 'dance plus', 'reality show',
+  'celebrity interview', 'award show', 'filmi gossip',
+  // Viral / challenge
+  'viral challenge', 'tiktok viral', 'reel viral',
+]
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EDUCATIONAL BOOST KEYWORDS
+// At least one of these must appear in the video TITLE for a non-approved-
+// channel video to pass. Description alone is not sufficient.
+// ═══════════════════════════════════════════════════════════════════════════
+export const EDU_BOOST_KEYWORDS = [
+  // Core teaching terms
+  'tutorial', 'course', 'lecture', 'lesson', 'study', 'learn', 'learning',
+  'explained', 'explanation', 'introduction to', 'intro to', 'getting started',
+  'beginners guide', 'beginners tutorial', 'step by step', 'hands on',
+  'full course', 'complete course', 'crash course', 'mini course', 'bootcamp',
+  'masterclass', 'workshop', 'webinar', 'training', 'series', 'playlist',
+  'part 1', 'episode 1', 'module', 'chapter', 'unit',
+  'notes', 'important questions', 'previous year', 'solved examples',
+  // Programming / tech – explicit keywords
+  'programming', 'coding', 'code', 'development', 'developer', 'develop',
+  'algorithms', 'data structures', 'computer science',
+  'web development', 'backend', 'frontend', 'full stack',
+  'database', 'api', 'rest api', 'framework', 'library', 'deployment',
+  'devops', 'cloud', 'docker', 'kubernetes',
+  'python', 'javascript', 'java', 'c++', 'react', 'node',
+  'mern', 'mean', 'django', 'flask', 'express', 'next.js', 'vue', 'angular',
+  'typescript', 'kotlin', 'swift', 'golang', 'rust', 'php',
+  // Natural build / create / understand terms (common in Chai aur Code style titles)
+  'build', 'building', 'create', 'creating', 'implement', 'implementing',
+  'understand', 'understanding', 'basics', 'basic', 'fundamentals', 'fundamental',
+  'concept', 'concepts', 'principle', 'theory', 'practical', 'practice',
+  'project', 'projects', 'app', 'application', 'website', 'portfolio',
+  'function', 'class', 'variable', 'array', 'object', 'string', 'loop',
+  'async', 'await', 'promise', 'callback', 'event', 'component',
+  'server', 'client', 'deploy', 'configure', 'setup', 'install',
+  'debug', 'debugging', 'test', 'testing', 'review', 'overview',
+  // Academic
+  'mathematics', 'math', 'science', 'physics', 'chemistry', 'biology',
+  'engineering', 'education', 'academics', 'university', 'college',
+  'classroom', 'syllabus', 'semester', 'exam preparation', 'practice problems',
+  'gate', 'nielit', 'upsc', 'jee', 'neet', 'competitive exam',
+  // Data / AI
+  'machine learning', 'deep learning', 'artificial intelligence', 'ai tutorial',
+  'data science', 'data analysis', 'data analytics', 'nlp', 'neural network',
+  // Security
+  'cyber security', 'ethical hacking', 'network security', 'penetration testing',
+  // Career / skill
+  'interview preparation', 'placement preparation', 'skill development',
+  'problem solving', 'competitive programming', 'leetcode', 'git tutorial',
+  // Indian educational context
+  'in hindi', 'hindi mein', 'tutorial hindi', 'course hindi',
+  'seekhein', 'sikho', 'seekho', 'padhai', 'class',
+]
+
+// ═══════════════════════════════════════════════════════════════════════════
+// EDUCATIONAL EXCEPTION PHRASES
+// If any of these appear in the title/description, the video passes even if
+// blocklist terms are present.
+// ═══════════════════════════════════════════════════════════════════════════
 export const EDUCATIONAL_EXCEPTIONS = [
   'game development', 'game programming', 'game design', 'game engine',
-  'music theory', 'music programming', 'sound programming',
-  'movie recommendation algorithm', 'recommendation system',
-  'sports analytics', 'sports data science',
-  'vlog style tutorial',
+  'game development tutorial', 'build a game', 'make a game', 'create a game',
+  'unity tutorial', 'unreal engine tutorial',
+  'music theory', 'music programming', 'sound programming', 'audio programming',
+  'movie recommendation algorithm', 'recommendation system tutorial',
+  'sports analytics', 'sports data science', 'sports statistics',
+  'comedy game show questions', // board game questions used in education
 ]
 
-// ── Educational boost keywords (confirms educational intent) ──────────────
-export const EDU_BOOST_KEYWORDS = [
-  'tutorial', 'course', 'lecture', 'lesson', 'study', 'learn', 'learning',
-  'explained', 'explanation', 'introduction', 'intro to', 'beginner',
-  'advanced', 'masterclass', 'bootcamp', 'workshop', 'full course',
-  'complete course', 'crash course', 'series', 'programming', 'coding',
-  'development', 'algorithms', 'data structures', 'computer science',
-  'mathematics', 'engineering', 'science', 'education', 'academics',
-  'university', 'college', 'classroom', 'exam preparation', 'practice problems',
-]
+// ═══════════════════════════════════════════════════════════════════════════
+// NON-EDUCATIONAL YOUTUBE CATEGORY IDs
+// Videos with these YouTube-assigned category IDs are rejected immediately.
+// (from YouTube Data API v3 videoCategories)
+// 10 = Music, 17 = Sports, 20 = Gaming, 24 = Entertainment, 26 = Howto & Style
+// ═══════════════════════════════════════════════════════════════════════════
+export const NON_EDU_YT_CATEGORY_IDS = new Set(['10', '17', '20', '24'])
+
+// YouTube category IDs we consider "uncertain" (flag for admin review)
+// 26 = Howto & Style, 25 = News & Politics, 22 = People & Blogs
+export const UNCERTAIN_YT_CATEGORY_IDS = new Set(['22', '25', '26'])

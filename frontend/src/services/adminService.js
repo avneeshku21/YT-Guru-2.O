@@ -23,6 +23,13 @@ export const adminService = {
   moderateVideo: (youtubeId, status, reason = '') =>
     api.patch(`/api/admin/videos/${youtubeId}/moderate`, { status, reason }).then(r => r.data),
 
+  /**
+   * Admin-only YouTube search that returns ALL results with filter scores.
+   * Allows the admin to discover, review and approve/reject educational videos.
+   * @param {{ q: string, pageToken?: string }} params
+   */
+  discoverVideos: (params = {})          => api.get('/api/admin/discover', { params }).then(r => r.data),
+
   // ── Channels ──────────────────────────────────────────────────────────
   listChannels: ()                       => api.get('/api/admin/channels').then(r => r.data.channels),
   addChannel: (payload)                  => api.post('/api/admin/channels', payload).then(r => r.data),
