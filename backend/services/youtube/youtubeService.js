@@ -186,8 +186,9 @@ export function applyContentFilters(video, { approvedChannelIds, blocklist, eduK
 /**
  * Search YouTube using a predefined educational search query.
  * The query comes from a topic's searchQuery field – never raw user input.
+ * For the text-search endpoint, the query is sanitized by the controller.
  */
-export async function searchVideos({ query, pageToken = '', maxResults = 12 } = {}) {
+export async function searchVideos({ query, pageToken = '', maxResults = 12, videoDuration } = {}) {
   const q = query?.trim()
   if (!q) throw new Error('Search query is required.')
 
@@ -200,6 +201,7 @@ export async function searchVideos({ query, pageToken = '', maxResults = 12 } = 
     relevanceLanguage: 'en',
     maxResults,
     pageToken:         pageToken || undefined,
+    videoDuration:     ['short','medium','long'].includes(videoDuration) ? videoDuration : undefined,
   })
 
   const ids = (searchData.items || []).map((i) => i.id?.videoId).filter(Boolean)

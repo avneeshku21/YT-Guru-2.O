@@ -19,10 +19,27 @@ export const videoService = {
     return data.topics
   },
 
+  /** Restricted browse: requires both category slug AND topic slug. */
   async search({ category, topic, pageToken = '' } = {}) {
     const params = new URLSearchParams({ category, topic })
     if (pageToken) params.set('pageToken', pageToken)
     const { data } = await api.get(`/api/videos/search?${params.toString()}`)
+    return data
+  },
+
+  /**
+   * Free-text search by keyword, video title, or channel name.
+   * @param {string}  q        – search query (2–100 chars)
+   * @param {string}  category – optional category slug to narrow results
+   * @param {string}  duration – 'any' | 'short' | 'medium' | 'long'
+   * @param {string}  pageToken – YouTube pagination token
+   */
+  async textSearch({ q, category = '', duration = '', pageToken = '' } = {}) {
+    const params = new URLSearchParams({ q })
+    if (category)  params.set('category', category)
+    if (duration && duration !== 'any') params.set('duration', duration)
+    if (pageToken) params.set('pageToken', pageToken)
+    const { data } = await api.get(`/api/videos/text-search?${params.toString()}`)
     return data
   },
 
