@@ -85,6 +85,13 @@ export function AuthProvider({ children }) {
     }
   }, [user])
 
+  const refreshUser = useCallback(async () => {
+    try {
+      const data = await authService.getMe()
+      setUser(data.user)
+    } catch { /* silent – session may have expired */ }
+  }, [])
+
   // The effective role used by ProtectedRoute and UI: defaults to real role
   const effectiveRole = activeRole ?? user?.role ?? null
 
@@ -100,6 +107,7 @@ export function AuthProvider({ children }) {
         register,
         logout,
         switchRole,
+        refreshUser,
       }}
     >
       {children}

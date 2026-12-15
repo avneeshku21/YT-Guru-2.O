@@ -8,6 +8,7 @@ import Explore              from '../pages/student/Explore'
 import Watch                from '../pages/student/Watch'
 import Analytics            from '../pages/student/Analytics'
 import Certificates         from '../pages/student/Certificates'
+import Profile              from '../pages/student/Profile'
 import AdminOverview        from '../pages/admin/AdminOverview'
 import AdminUsers           from '../pages/admin/AdminUsers'
 import AdminCategories      from '../pages/admin/AdminCategories'
@@ -36,6 +37,7 @@ function AppRoutes() {
       <Route path="/watch/:videoId" element={<Student><Watch /></Student>} />
       <Route path="/analytics"      element={<Student><Analytics /></Student>} />
       <Route path="/certificates"   element={<Student><Certificates /></Student>} />
+      <Route path="/profile"        element={<Student><Profile /></Student>} />
 
       {/* Admin */}
       <Route path="/admin"            element={<Admin><AdminOverview /></Admin>} />

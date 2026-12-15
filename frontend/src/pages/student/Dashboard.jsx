@@ -1,4 +1,4 @@
-import { useNavigate, Link } from 'react-router-dom'
+﻿import { useNavigate, Link } from 'react-router-dom'
 import { LogOut, User, Mail, GraduationCap, Sparkles, Search, BarChart2, Award } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../../components/Logo'
@@ -41,18 +41,26 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
-      {/* ── Top nav ── */}
+      {/* â”€â”€ Top nav â”€â”€ */}
       <header className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Logo size="sm" />
           <div className="flex items-center gap-1">
             <ThemeToggle />
+            {/* Profile avatar link */}
+            <Link
+              to="/profile"
+              title="My Profile"
+              className="w-8 h-8 rounded-full bg-gradient-to-br from-[#14213D] to-[#0866D9] flex items-center justify-center text-xs font-bold text-white hover:opacity-90 transition-opacity cursor-pointer ml-1"
+            >
+              {initials || <User size={14} />}
+            </Link>
             <button
               onClick={handleLogout}
               className="flex items-center gap-2 text-sm text-gray-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 transition-colors px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer"
             >
               <LogOut size={15} />
-              <span>Logout</span>
+              <span className="hidden sm:inline">Logout</span>
             </button>
           </div>
         </div>
@@ -60,28 +68,41 @@ function Dashboard() {
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-6">
 
-        {/* ── Welcome banner ── */}
+        {/* â”€â”€ Welcome banner â”€â”€ */}
         <div className="bg-gradient-to-r from-[#14213D] to-[#0866D9] rounded-2xl p-6 text-white">
-          <div className="flex items-center gap-4">
-            <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-xl font-bold shrink-0">
-              {initials || '?'}
+          <div className="flex items-center justify-between gap-4">
+            <div className="flex items-center gap-4">
+              <div className="w-14 h-14 rounded-full bg-white/20 flex items-center justify-center text-xl font-bold shrink-0">
+                {initials || '?'}
+              </div>
+              <div>
+                <p className="text-white/70 text-sm mb-0.5">Welcome back ðŸ‘‹</p>
+                <h1 className="text-2xl font-bold">{fullName}</h1>
+                <span className="inline-block mt-1.5 text-xs font-medium bg-white/20 px-2.5 py-0.5 rounded-full capitalize">
+                  {user?.role}
+                </span>
+              </div>
             </div>
-            <div>
-              <p className="text-white/70 text-sm mb-0.5">Welcome back 👋</p>
-              <h1 className="text-2xl font-bold">{fullName}</h1>
-              <span className="inline-block mt-1.5 text-xs font-medium bg-white/20 px-2.5 py-0.5 rounded-full capitalize">
-                {user?.role}
-              </span>
-            </div>
+            <Link
+              to="/profile"
+              className="hidden sm:flex items-center gap-2 text-xs font-semibold bg-white/15 hover:bg-white/25 text-white px-4 py-2 rounded-xl transition-colors shrink-0"
+            >
+              <User size={14} /> View Profile
+            </Link>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 xl:grid-cols-4 gap-4">
 
-          {/* ── Account info ── */}
-          <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700">
-            <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 mb-1">Account Details</h2>
-            <div className="mt-3">
+          {/* â”€â”€ Profile card â”€â”€ */}
+          <Link
+            to="/profile"
+            className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col gap-3 hover:border-[#0866D9] hover:shadow-md transition-all group lg:col-span-1"
+          >
+            <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300 group-hover:text-[#0866D9] transition-colors">
+              My Profile
+            </h2>
+            <div className="flex-1">
               <InfoRow icon={User}          label="Full Name"       value={fullName} />
               <InfoRow icon={Mail}          label="Email"           value={user?.email} />
               <InfoRow icon={GraduationCap} label="Education Level" value={EDUCATION_LABELS[user?.educationLevel]} />
@@ -91,19 +112,25 @@ function Dashboard() {
                   <div>
                     <p className="text-xs text-gray-400 dark:text-slate-500 mb-1.5">Learning Interests</p>
                     <div className="flex flex-wrap gap-1.5">
-                      {user.interests.map((i) => (
+                      {user.interests.slice(0, 3).map((i) => (
                         <span key={i} className="text-xs px-2.5 py-1 bg-blue-50 dark:bg-blue-900/30 text-[#0866D9] dark:text-blue-400 rounded-full font-medium">
                           {i}
                         </span>
                       ))}
+                      {user.interests.length > 3 && (
+                        <span className="text-xs px-2.5 py-1 bg-gray-100 dark:bg-slate-700 text-gray-500 dark:text-slate-400 rounded-full font-medium">
+                          +{user.interests.length - 3}
+                        </span>
+                      )}
                     </div>
                   </div>
                 </div>
               )}
             </div>
-          </div>
+            <span className="text-xs text-[#0866D9] dark:text-blue-400 font-medium">Edit profile â†’</span>
+          </Link>
 
-          {/* ── Explore videos card ── */}
+          {/* â”€â”€ Explore videos card â”€â”€ */}
           <Link
             to="/explore"
             className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-3 min-h-[180px] hover:border-[#0866D9] hover:shadow-md transition-all group"
@@ -117,7 +144,7 @@ function Dashboard() {
             </div>
           </Link>
 
-          {/* ── Analytics card ── */}
+          {/* â”€â”€ Analytics card â”€â”€ */}
           <Link
             to="/analytics"
             className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-3 min-h-[150px] hover:border-[#0866D9] hover:shadow-md transition-all group"
@@ -131,7 +158,7 @@ function Dashboard() {
             </div>
           </Link>
 
-          {/* ── Certificates card ── */}
+          {/* â”€â”€ Certificates card â”€â”€ */}
           <Link
             to="/certificates"
             className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-3 min-h-[150px] hover:border-yellow-400 hover:shadow-md transition-all group"
