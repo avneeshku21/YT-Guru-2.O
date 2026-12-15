@@ -1,25 +1,21 @@
-function Logo({ size = 'md' }) {
-  const sizes = {
-    sm: { img: 32, text: 'text-lg' },
-    md: { img: 44, text: 'text-2xl' },
-    lg: { img: 56, text: 'text-3xl' },
-  }
+// Height in px for each size; width is auto to preserve the logo's aspect ratio
+const SIZES = {
+  sm: 36,
+  md: 52,
+  lg: 72,
+}
 
-  const { img, text } = sizes[size] || sizes.md
+function Logo({ size = 'md' }) {
+  const height = SIZES[size] ?? SIZES.md
 
   return (
-    <div className="flex items-center gap-2">
-      <img
-        src="/YT-Logo.png"
-        alt="YT-Gurukul logo"
-        width={img}
-        height={img}
-        className="object-contain"
-      />
-      <span className={`${text} font-bold text-indigo-700 tracking-tight`}>
-        YT-Gurukul
-      </span>
-    </div>
+    <img
+      src="/YT-Logo.png"
+      alt="YT-Gurukul – Learn · Practice · Stay Consistent"
+      height={height}
+      style={{ height: `${height}px`, width: 'auto' }}
+      className="object-contain"
+    />
   )
 }
 

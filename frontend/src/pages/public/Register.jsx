@@ -399,8 +399,8 @@ function Register() {
   return (
     <AuthLayout>
       {/* Logo */}
-      <div className="mb-6">
-        <Logo size="sm" />
+      <div className="mb-6 flex justify-center">
+        <Logo size="lg" />
       </div>
 
       {/* Heading */}

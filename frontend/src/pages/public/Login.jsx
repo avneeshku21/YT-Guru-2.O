@@ -96,8 +96,8 @@ function Login() {
   return (
     <AuthLayout>
       {/* Logo */}
-      <div className="mb-8">
-        <Logo size="sm" />
+      <div className="mb-8 flex justify-center">
+        <Logo size="lg" />
       </div>
 
       {/* Heading */}
