@@ -134,7 +134,7 @@ function SelectInput({ label, name, value, onChange, error, required, children, 
   return (
     <div className={`flex flex-col gap-1 ${className}`}>
       {label && (
-        <label htmlFor={name} className="text-sm font-medium text-gray-700">
+        <label htmlFor={name} className="text-sm font-medium text-gray-700 dark:text-slate-300">
           {label}
           {required && <span className="text-red-500 ml-0.5">*</span>}
         </label>
@@ -145,20 +145,20 @@ function SelectInput({ label, name, value, onChange, error, required, children, 
           name={name}
           value={value}
           onChange={onChange}
-          className={`w-full appearance-none px-4 py-2.5 pr-10 rounded-xl border text-sm bg-white outline-none
+          className={`w-full appearance-none px-4 py-2.5 pr-10 rounded-xl border text-sm bg-white dark:bg-slate-700 outline-none
             transition-all duration-150 cursor-pointer
-            ${!value ? 'text-gray-400' : 'text-gray-900'}
+            ${!value ? 'text-gray-400 dark:text-slate-500' : 'text-gray-900 dark:text-slate-100'}
             ${
               error
-                ? 'border-red-400 focus:border-red-500 focus:ring-2 focus:ring-red-100'
-                : 'border-gray-300 focus:border-[#0866D9] focus:ring-2 focus:ring-[#0866D9]/10'
+                ? 'border-red-400 dark:border-red-500 focus:border-red-500 focus:ring-2 focus:ring-red-100'
+                : 'border-gray-300 dark:border-slate-600 focus:border-[#0866D9] focus:ring-2 focus:ring-[#0866D9]/10'
             }`}
         >
           {children}
         </select>
         <ChevronDown
           size={16}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 dark:text-slate-500 pointer-events-none"
         />
       </div>
       {error && <p className="text-xs text-red-500 mt-0.5">{error}</p>}
@@ -176,7 +176,7 @@ function InterestChip({ label, selected, onToggle }) {
         ${
           selected
             ? 'bg-[#0866D9] border-[#0866D9] text-white shadow-sm'
-            : 'bg-white border-gray-300 text-gray-600 hover:border-[#0866D9] hover:text-[#0866D9]'
+            : 'bg-white dark:bg-slate-700 border-gray-300 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-[#0866D9] hover:text-[#0866D9] dark:hover:border-blue-400 dark:hover:text-blue-400'
         }`}
     >
       {label}
@@ -184,11 +184,10 @@ function InterestChip({ label, selected, onToggle }) {
   )
 }
 
-/* ── Gender chip ── */
 function GenderChips({ value, onChange, error }) {
   return (
     <div className="flex flex-col gap-1">
-      <label className="text-sm font-medium text-gray-700">Gender</label>
+      <label className="text-sm font-medium text-gray-700 dark:text-slate-300">Gender</label>
       <div className="flex flex-wrap gap-2">
         {GENDERS.map((g) => (
           <button
@@ -199,7 +198,7 @@ function GenderChips({ value, onChange, error }) {
               ${
                 value === g.value
                   ? 'bg-[#0866D9] border-[#0866D9] text-white'
-                  : 'bg-white border-gray-300 text-gray-600 hover:border-[#0866D9] hover:text-[#0866D9]'
+                  : 'bg-white dark:bg-slate-700 border-gray-300 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-[#0866D9] hover:text-[#0866D9]'
               }`}
           >
             {g.label}
@@ -404,8 +403,8 @@ function Register() {
       </div>
 
       {/* Heading */}
-      <h1 className="text-2xl sm:text-3xl font-bold text-[#14213D] mb-1">Create Your Account</h1>
-      <p className="text-sm text-gray-500 mb-6">Start your learning journey with YT-Gurukul.</p>
+      <h1 className="text-2xl sm:text-3xl font-bold text-[#14213D] dark:text-slate-100 mb-1">Create Your Account</h1>
+      <p className="text-sm text-gray-500 dark:text-slate-400 mb-6">Start your learning journey with YT-Gurukul.</p>
 
       <StatusBanner status={status} />
 
@@ -591,15 +590,15 @@ function Register() {
 
       {/* Divider */}
       <div className="flex items-center gap-3 my-6">
-        <div className="flex-1 h-px bg-gray-200" />
-        <span className="text-xs text-gray-400">already registered?</span>
-        <div className="flex-1 h-px bg-gray-200" />
+        <div className="flex-1 h-px bg-gray-200 dark:bg-slate-600" />
+        <span className="text-xs text-gray-400 dark:text-slate-500">already registered?</span>
+        <div className="flex-1 h-px bg-gray-200 dark:bg-slate-600" />
       </div>
 
       {/* Switch to Login */}
-      <p className="text-center text-sm text-gray-500 pb-2">
+      <p className="text-center text-sm text-gray-500 dark:text-slate-400 pb-2">
         Already have an account?{' '}
-        <Link to="/login" className="text-[#0866D9] font-semibold hover:underline">
+        <Link to="/login" className="text-[#0866D9] dark:text-blue-400 font-semibold hover:underline">
           Login
         </Link>
       </p>

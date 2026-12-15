@@ -1,5 +1,8 @@
 @import "tailwindcss";
 
+/* Class-based dark mode: add `dark` class to <html> to activate */
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans: 'Montserrat', sans-serif;
 }

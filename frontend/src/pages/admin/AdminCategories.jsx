@@ -31,17 +31,17 @@ function CategoryModal({ cat, onClose, onSaved }) {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-md shadow-xl">
         <div className="flex items-center justify-between mb-5">
-          <h3 className="font-semibold text-gray-800">{editing ? 'Edit Category' : 'New Category'}</h3>
-          <button onClick={onClose} className="text-gray-400 hover:text-gray-600 cursor-pointer"><X size={18} /></button>
+          <h3 className="font-semibold text-gray-800 dark:text-slate-100">{editing ? 'Edit Category' : 'New Category'}</h3>
+          <button onClick={onClose} className="text-gray-400 dark:text-slate-500 hover:text-gray-600 dark:hover:text-slate-300 cursor-pointer"><X size={18} /></button>
         </div>
-        {error && <p className="text-sm text-red-600 bg-red-50 rounded-xl px-3 py-2 mb-3">{error}</p>}
+        {error && <p className="text-sm text-red-600 bg-red-50 dark:bg-red-900/20 rounded-xl px-3 py-2 mb-3">{error}</p>}
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <label className="text-xs text-gray-500 font-medium">Name *</label>
+            <label className="text-xs text-gray-500 dark:text-slate-400 font-medium">Name *</label>
             <input name="name" value={form.name} onChange={handle} required
-              className="mt-1 w-full border border-gray-200 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#0866D9]" />
+              className="mt-1 w-full border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 rounded-xl px-3 py-2 text-sm outline-none focus:border-[#0866D9]" />
           </div>
           <div>
             <label className="text-xs text-gray-500 font-medium">Icon</label>

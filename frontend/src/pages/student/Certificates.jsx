@@ -4,15 +4,19 @@ import { LogOut, Award, Download, Share2, CheckCircle2, Lock } from 'lucide-reac
 import { useAuth } from '../../hooks/useAuth'
 import { certificateService } from '../../services/progressService'
 import Logo from '../../components/Logo'
+import ThemeToggle from '../../components/ThemeToggle'
 
 function TopNav({ onLogout }) {
   return (
-    <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
+    <header className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 sticky top-0 z-20">
       <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
         <Link to="/dashboard"><Logo size="sm" /></Link>
-        <button onClick={onLogout} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer">
-          <LogOut size={15} /><span className="hidden sm:inline">Logout</span>
-        </button>
+        <div className="flex items-center gap-1">
+          <ThemeToggle />
+          <button onClick={onLogout} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer">
+            <LogOut size={15} /><span className="hidden sm:inline">Logout</span>
+          </button>
+        </div>
       </div>
     </header>
   )
@@ -89,20 +93,20 @@ function downloadCertPDF(cert) {
 
 function CertCard({ cert, onShare }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 flex flex-col gap-3">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm p-5 flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
-        <div className="w-10 h-10 rounded-xl bg-yellow-50 flex items-center justify-center shrink-0">
+        <div className="w-10 h-10 rounded-xl bg-yellow-50 dark:bg-yellow-900/20 flex items-center justify-center shrink-0">
           <Award size={20} className="text-yellow-500" />
         </div>
-        <span className="ml-auto text-xs bg-green-50 text-green-700 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
+        <span className="ml-auto text-xs bg-green-50 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-2 py-0.5 rounded-full font-medium flex items-center gap-1">
           <CheckCircle2 size={11} /> Verified
         </span>
       </div>
       <div>
-        <p className="font-semibold text-gray-900">{cert.topicName}</p>
-        <p className="text-sm text-gray-500">{cert.categoryName}</p>
+        <p className="font-semibold text-gray-900 dark:text-slate-100">{cert.topicName}</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">{cert.categoryName}</p>
       </div>
-      <div className="text-xs text-gray-400 space-y-0.5">
+      <div className="text-xs text-gray-400 dark:text-slate-500 space-y-0.5">
         <p>Issued: {new Date(cert.issuedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}</p>
         <p className="font-mono tracking-wider">{cert.certId}</p>
       </div>
@@ -112,7 +116,7 @@ function CertCard({ cert, onShare }) {
           <Download size={13} /> Download PDF
         </button>
         <button onClick={() => onShare(cert.certId)}
-          className="px-3 py-2 border border-gray-200 rounded-xl text-gray-500 hover:border-[#0866D9] hover:text-[#0866D9] cursor-pointer">
+          className="px-3 py-2 border border-gray-200 dark:border-slate-600 rounded-xl text-gray-500 dark:text-slate-400 hover:border-[#0866D9] hover:text-[#0866D9] cursor-pointer">
           <Share2 size={13} />
         </button>
       </div>
@@ -122,14 +126,14 @@ function CertCard({ cert, onShare }) {
 
 function EligibleCard({ item, onGenerate, generating }) {
   return (
-    <div className="bg-white rounded-2xl border border-dashed border-[#0866D9]/30 p-5 flex flex-col gap-3">
-      <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-dashed border-[#0866D9]/30 dark:border-blue-500/30 p-5 flex flex-col gap-3">
+      <div className="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center">
         <Award size={20} className="text-[#0866D9]" />
       </div>
       <div>
-        <p className="font-semibold text-gray-900">{item.topicName}</p>
-        <p className="text-sm text-gray-500">{item.categoryName}</p>
-        <p className="text-xs text-green-600 mt-1 font-medium">✓ Watched {item.videosWatched} videos — eligible!</p>
+        <p className="font-semibold text-gray-900 dark:text-slate-100">{item.topicName}</p>
+        <p className="text-sm text-gray-500 dark:text-slate-400">{item.categoryName}</p>
+        <p className="text-xs text-green-600 dark:text-green-400 mt-1 font-medium">✓ Watched {item.videosWatched} videos — eligible!</p>
       </div>
       <button
         onClick={() => onGenerate(item.categorySlug, item.topicSlug)}
@@ -144,9 +148,9 @@ function EligibleCard({ item, onGenerate, generating }) {
 
 function LockedCard({ threshold }) {
   return (
-    <div className="bg-white rounded-2xl border border-gray-100 p-5 flex flex-col items-center text-center gap-2 opacity-60">
-      <Lock size={20} className="text-gray-400" />
-      <p className="text-sm text-gray-500">Watch {threshold}+ videos in any topic to unlock</p>
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 flex flex-col items-center text-center gap-2 opacity-60">
+      <Lock size={20} className="text-gray-400 dark:text-slate-500" />
+      <p className="text-sm text-gray-500 dark:text-slate-400">Watch {threshold}+ videos in any topic to unlock</p>
     </div>
   )
 }
@@ -192,7 +196,7 @@ function Certificates() {
   const handleLogout = async () => { await logout(); navigate('/login', { replace: true }) }
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa]">
+    <div className="min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
       <TopNav onLogout={handleLogout} />
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6 space-y-6">
@@ -200,37 +204,35 @@ function Certificates() {
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Award size={18} className="text-yellow-500" />
-            <h1 className="text-xl font-bold text-gray-800">My Certificates</h1>
+            <h1 className="text-xl font-bold text-gray-800 dark:text-slate-100">My Certificates</h1>
           </div>
-          <Link to="/analytics" className="text-sm text-[#0866D9] hover:underline">← Analytics</Link>
+          <Link to="/analytics" className="text-sm text-[#0866D9] dark:text-blue-400 hover:underline">← Analytics</Link>
         </div>
 
         {copied && (
-          <div className="text-sm text-green-700 bg-green-50 border border-green-200 rounded-xl px-4 py-2">
+          <div className="text-sm text-green-700 dark:text-green-400 bg-green-50 dark:bg-green-900/20 border border-green-200 dark:border-green-800 rounded-xl px-4 py-2">
             ✓ Verification link copied to clipboard!
           </div>
         )}
 
         {loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1,2,3].map((i) => <div key={i} className="h-48 bg-gray-100 rounded-2xl animate-pulse" />)}
+            {[1,2,3].map((i) => <div key={i} className="h-48 bg-gray-100 dark:bg-slate-700 rounded-2xl animate-pulse" />)}
           </div>
         ) : (
           <>
-            {/* Earned */}
             {certs.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-widest mb-3">Earned ({certs.length})</h2>
+                <h2 className="text-sm font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-3">Earned ({certs.length})</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {certs.map((c) => <CertCard key={c.certId} cert={c} onShare={handleShare} />)}
                 </div>
               </section>
             )}
 
-            {/* Eligible to claim */}
             {eligible.length > 0 && (
               <section>
-                <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-widest mb-3">Ready to Claim ({eligible.length})</h2>
+                <h2 className="text-sm font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-widest mb-3">Ready to Claim ({eligible.length})</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {eligible.map((item) => (
                     <EligibleCard
@@ -247,8 +249,8 @@ function Certificates() {
             {certs.length === 0 && eligible.length === 0 && (
               <div className="text-center py-16 space-y-3">
                 <LockedCard threshold={5} />
-                <p className="text-sm text-gray-400">Watch 5+ videos in any topic to unlock your first certificate.</p>
-                <Link to="/explore" className="inline-block text-sm text-[#0866D9] hover:underline">Start learning →</Link>
+                <p className="text-sm text-gray-400 dark:text-slate-500">Watch 5+ videos in any topic to unlock your first certificate.</p>
+                <Link to="/explore" className="inline-block text-sm text-[#0866D9] dark:text-blue-400 hover:underline">Start learning →</Link>
               </div>
             )}
           </>

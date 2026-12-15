@@ -5,6 +5,7 @@ import { useAuth } from '../../hooks/useAuth'
 import { videoService } from '../../services/videoService'
 import { progressService } from '../../services/progressService'
 import Logo from '../../components/Logo'
+import ThemeToggle from '../../components/ThemeToggle'
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
 function formatCount(n) {
@@ -38,9 +39,9 @@ function ReportModal({ onClose, onSubmit, loading }) {
   const [reason, setReason] = useState('')
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm px-4">
-      <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-xl">
-        <h3 className="text-base font-semibold text-gray-800 mb-1">Report this video</h3>
-        <p className="text-sm text-gray-500 mb-4">Help us keep YT-Gurukul relevant and safe.</p>
+      <div className="bg-white dark:bg-slate-800 rounded-2xl p-6 w-full max-w-md shadow-xl">
+        <h3 className="text-base font-semibold text-gray-800 dark:text-slate-100 mb-1">Report this video</h3>
+        <p className="text-sm text-gray-500 dark:text-slate-400 mb-4">Help us keep YT-Gurukul relevant and safe.</p>
         <div className="flex flex-col gap-2 mb-5">
           {REPORT_REASONS.map((r) => (
             <label key={r} className="flex items-center gap-2.5 cursor-pointer">
@@ -52,12 +53,12 @@ function ReportModal({ onClose, onSubmit, loading }) {
                 onChange={() => setReason(r)}
                 className="accent-[#0866D9]"
               />
-              <span className="text-sm text-gray-700">{r}</span>
+              <span className="text-sm text-gray-700 dark:text-slate-300">{r}</span>
             </label>
           ))}
         </div>
         <div className="flex gap-2 justify-end">
-          <button onClick={onClose} className="px-4 py-2 text-sm text-gray-600 rounded-xl hover:bg-gray-100 cursor-pointer">Cancel</button>
+          <button onClick={onClose} className="px-4 py-2 text-sm text-gray-600 dark:text-slate-300 rounded-xl hover:bg-gray-100 dark:hover:bg-slate-700 cursor-pointer">Cancel</button>
           <button
             disabled={!reason || loading}
             onClick={() => onSubmit(reason)}
@@ -152,39 +153,42 @@ function Watch() {
   }
 
   return (
-    <div className="min-h-screen bg-[#f5f7fa]">
+    <div className="min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
       {/* Nav */}
-      <header className="bg-white border-b border-gray-200 sticky top-0 z-20">
+      <header className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 sticky top-0 z-20">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <Link to="/dashboard"><Logo size="sm" /></Link>
-          <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-red-600 px-3 py-1.5 rounded-lg hover:bg-red-50 cursor-pointer">
-            <LogOut size={15} />
-            <span className="hidden sm:inline">Logout</span>
-          </button>
+          <div className="flex items-center gap-1">
+            <ThemeToggle />
+            <button onClick={handleLogout} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 px-3 py-1.5 rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 cursor-pointer">
+              <LogOut size={15} />
+              <span className="hidden sm:inline">Logout</span>
+            </button>
+          </div>
         </div>
       </header>
 
       <main className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
         {/* Back link */}
-        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 hover:text-[#0866D9] mb-5 cursor-pointer group">
+        <button onClick={() => navigate(-1)} className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-slate-400 hover:text-[#0866D9] dark:hover:text-blue-400 mb-5 cursor-pointer group">
           <ArrowLeft size={15} className="group-hover:-translate-x-0.5 transition-transform" />
           Back
         </button>
 
         {loading && (
           <div className="space-y-4 animate-pulse">
-            <div className="aspect-video bg-gray-200 rounded-2xl" />
-            <div className="h-5 bg-gray-200 rounded w-3/4" />
-            <div className="h-4 bg-gray-100 rounded w-1/3" />
+            <div className="aspect-video bg-gray-200 dark:bg-slate-700 rounded-2xl" />
+            <div className="h-5 bg-gray-200 dark:bg-slate-700 rounded w-3/4" />
+            <div className="h-4 bg-gray-100 dark:bg-slate-700/50 rounded w-1/3" />
           </div>
         )}
 
         {error && !loading && (
           <div className="flex flex-col items-center py-20 gap-3 text-center">
             <AlertCircle size={40} className="text-red-400" />
-            <p className="font-semibold text-gray-700">Video unavailable</p>
-            <p className="text-sm text-gray-400">{error}</p>
-            <Link to="/explore" className="mt-2 text-sm text-[#0866D9] hover:underline">← Back to Explore</Link>
+            <p className="font-semibold text-gray-700 dark:text-slate-300">Video unavailable</p>
+            <p className="text-sm text-gray-400 dark:text-slate-500">{error}</p>
+            <Link to="/explore" className="mt-2 text-sm text-[#0866D9] dark:text-blue-400 hover:underline">← Back to Explore</Link>
           </div>
         )}
 
@@ -203,39 +207,37 @@ function Watch() {
             </div>
 
             {/* ── Info ── */}
-            <div className="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm space-y-3">
-              <h1 className="text-lg font-bold text-gray-900 leading-snug">{video.title}</h1>
+            <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 border border-gray-100 dark:border-slate-700 shadow-sm space-y-3">
+              <h1 className="text-lg font-bold text-gray-900 dark:text-slate-100 leading-snug">{video.title}</h1>
 
-              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500">
-                <span className="font-medium text-gray-700">{video.channelName}</span>
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-gray-500 dark:text-slate-400">
+                <span className="font-medium text-gray-700 dark:text-slate-300">{video.channelName}</span>
                 {video.viewCount > 0 && (
                   <span className="flex items-center gap-1"><Eye size={13} />{formatCount(video.viewCount)} views</span>
                 )}
                 {video.publishedAt && <span>{timeAgo(video.publishedAt)}</span>}
-                {video.duration && <span className="bg-gray-100 px-2 py-0.5 rounded text-xs font-medium">{video.duration}</span>}
+                {video.duration && <span className="bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded text-xs font-medium dark:text-slate-300">{video.duration}</span>}
               </div>
 
-              {/* Open on YouTube */}
               <a
                 href={`https://www.youtube.com/watch?v=${videoId}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-gray-400 hover:text-[#0866D9] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 hover:text-[#0866D9] dark:hover:text-blue-400 transition-colors"
               >
                 <ExternalLink size={12} />
                 Open on YouTube
               </a>
 
-              {/* Description */}
               {video.description && (
                 <div>
-                  <p className={`text-sm text-gray-600 leading-relaxed whitespace-pre-line ${!expanded ? 'line-clamp-3' : ''}`}>
+                  <p className={`text-sm text-gray-600 dark:text-slate-300 leading-relaxed whitespace-pre-line ${!expanded ? 'line-clamp-3' : ''}`}>
                     {video.description}
                   </p>
                   {video.description.length > 200 && (
                     <button
                       onClick={() => setExpanded(!expanded)}
-                      className="flex items-center gap-1 text-xs text-[#0866D9] mt-1.5 hover:underline cursor-pointer"
+                      className="flex items-center gap-1 text-xs text-[#0866D9] dark:text-blue-400 mt-1.5 hover:underline cursor-pointer"
                     >
                       {expanded ? <><ChevronUp size={12} />Show less</> : <><ChevronDown size={12} />Show more</>}
                     </button>
@@ -243,34 +245,31 @@ function Watch() {
                 </div>
               )}
 
-              {/* Report + Mark Complete buttons */}
-              <div className="pt-2 border-t border-gray-100 flex flex-wrap items-center gap-3">
-                {/* Mark Complete */}
+              <div className="pt-2 border-t border-gray-100 dark:border-slate-700 flex flex-wrap items-center gap-3">
                 {completed ? (
-                  <p className="flex items-center gap-1.5 text-xs text-green-600 font-medium">
+                  <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400 font-medium">
                     <CheckCircle2 size={13} /> Marked as complete
                   </p>
                 ) : (
                   <button
                     onClick={handleMarkComplete}
                     disabled={completing}
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#0866D9] hover:text-[#0752b0] border border-[#0866D9]/30 rounded-lg px-3 py-1.5 hover:bg-blue-50 transition-colors disabled:opacity-50 cursor-pointer"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#0866D9] dark:text-blue-400 hover:text-[#0752b0] border border-[#0866D9]/30 dark:border-blue-500/40 rounded-lg px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors disabled:opacity-50 cursor-pointer"
                   >
                     <CheckCircle2 size={13} />
                     {completing ? 'Saving…' : 'Mark as Complete'}
                   </button>
                 )}
 
-                {/* Report */}
                 <div className="ml-auto">
                   {reportDone ? (
-                    <p className="flex items-center gap-1.5 text-xs text-green-600">
+                    <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
                       <CheckCircle2 size={13} /> Report submitted
                     </p>
                   ) : (
                     <>
                       <button onClick={() => setShowReport(true)}
-                        className="flex items-center gap-1.5 text-xs text-gray-400 hover:text-red-500 transition-colors cursor-pointer">
+                        className="flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 hover:text-red-500 dark:hover:text-red-400 transition-colors cursor-pointer">
                         <Flag size={13} /> Report this video
                       </button>
                       {reportError && <p className="text-xs text-red-500 mt-1">{reportError}</p>}

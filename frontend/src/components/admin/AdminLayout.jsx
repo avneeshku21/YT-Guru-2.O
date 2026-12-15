@@ -5,7 +5,7 @@ function AdminLayout({ title, children }) {
   const [mobileOpen, setMobileOpen] = useState(false)
 
   return (
-    <div className="flex min-h-screen bg-[#f5f7fa]">
+    <div className="flex min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
       <AdminSidebar mobileOpen={mobileOpen} onClose={() => setMobileOpen(false)} />
       <div className="flex-1 flex flex-col min-w-0">
         <AdminTopBar title={title} onMenuClick={() => setMobileOpen(true)} />

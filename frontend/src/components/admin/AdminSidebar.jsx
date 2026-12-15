@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { LayoutDashboard, Users, FolderOpen, ShieldCheck, LogOut, Menu, X, GraduationCap, ShieldAlert } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import Logo from '../Logo'
+import ThemeToggle from '../ThemeToggle'
 
 const NAV = [
   { to: '/admin',             icon: LayoutDashboard, label: 'Overview'    },
@@ -13,7 +14,7 @@ const NAV = [
 function AdminSidebar({ mobileOpen, onClose }) {
   const { logout, user, switchRole, isViewingAsStudent } = useAuth()
   const navigate = useNavigate()
- 
+
   const handleLogout = async () => {
     await logout()
     navigate('/login', { replace: true })
@@ -37,7 +38,7 @@ function AdminSidebar({ mobileOpen, onClose }) {
         )}
       </div>
 
-      {/* Role Switcher — admin only */}
+      {/* Role Switcher */}
       <div className="px-3 pt-4 pb-2">
         <p className="text-[10px] uppercase tracking-widest text-white/30 font-semibold px-1 mb-2">View As</p>
         <div className="flex rounded-xl overflow-hidden border border-white/10 bg-white/5">
@@ -113,7 +114,7 @@ function AdminSidebar({ mobileOpen, onClose }) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden lg:flex flex-col w-56 bg-[#14213D] min-h-screen shrink-0">
+      <aside className="hidden lg:flex flex-col w-56 bg-[#14213D] dark:bg-slate-900 min-h-screen shrink-0">
         {sidebarContent}
       </aside>
 
@@ -121,7 +122,7 @@ function AdminSidebar({ mobileOpen, onClose }) {
       {mobileOpen && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-          <aside className="relative flex flex-col w-56 bg-[#14213D] h-full z-50">
+          <aside className="relative flex flex-col w-56 bg-[#14213D] dark:bg-slate-900 h-full z-50">
             {sidebarContent}
           </aside>
         </div>
@@ -132,13 +133,14 @@ function AdminSidebar({ mobileOpen, onClose }) {
 
 export function AdminTopBar({ title, onMenuClick }) {
   return (
-    <div className="bg-white border-b border-gray-200 h-14 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-10">
+    <div className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 h-14 flex items-center justify-between px-4 sm:px-6 sticky top-0 z-10">
       <div className="flex items-center gap-3">
-        <button onClick={onMenuClick} className="text-gray-500 hover:text-gray-700 lg:hidden cursor-pointer">
+        <button onClick={onMenuClick} className="text-gray-500 dark:text-slate-400 hover:text-gray-700 dark:hover:text-slate-200 lg:hidden cursor-pointer">
           <Menu size={20} />
         </button>
-        <h1 className="text-base font-semibold text-gray-800">{title}</h1>
+        <h1 className="text-base font-semibold text-gray-800 dark:text-slate-100">{title}</h1>
       </div>
+      <ThemeToggle />
     </div>
   )
 }

@@ -29,10 +29,9 @@ function VideoCard({ video, categorySlug = '', topicSlug = '' }) {
   return (
     <Link
       to={watchUrl}
-      className="group flex flex-col bg-white rounded-2xl overflow-hidden border border-gray-100 shadow-sm hover:shadow-md transition-shadow"
+      className="group flex flex-col bg-white dark:bg-slate-800 rounded-2xl overflow-hidden border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition-shadow"
     >
-      {/* Thumbnail */}
-      <div className="relative aspect-video bg-gray-100 overflow-hidden">
+      <div className="relative aspect-video bg-gray-100 dark:bg-slate-700 overflow-hidden">
         <img
           src={thumbnail}
           alt={title}
@@ -46,13 +45,12 @@ function VideoCard({ video, categorySlug = '', topicSlug = '' }) {
         )}
       </div>
 
-      {/* Info */}
       <div className="p-3 flex flex-col gap-1 flex-1">
-        <h3 className="text-sm font-semibold text-gray-900 line-clamp-2 leading-snug">
+        <h3 className="text-sm font-semibold text-gray-900 dark:text-slate-100 line-clamp-2 leading-snug">
           {title}
         </h3>
-        <p className="text-xs text-gray-500 truncate">{channelName}</p>
-        <div className="flex items-center gap-1.5 mt-auto pt-1 text-xs text-gray-400">
+        <p className="text-xs text-gray-500 dark:text-slate-400 truncate">{channelName}</p>
+        <div className="flex items-center gap-1.5 mt-auto pt-1 text-xs text-gray-400 dark:text-slate-500">
           {viewCount > 0 && (
             <>
               <Eye size={11} />

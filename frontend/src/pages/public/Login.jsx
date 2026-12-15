@@ -101,8 +101,8 @@ function Login() {
       </div>
 
       {/* Heading */}
-      <h1 className="text-2xl sm:text-3xl font-bold text-[#14213D] mb-1">Welcome Back!</h1>
-      <p className="text-sm text-gray-500 mb-7">Continue your learning journey with YT-Gurukul.</p>
+      <h1 className="text-2xl sm:text-3xl font-bold text-[#14213D] dark:text-slate-100 mb-1">Welcome Back!</h1>
+      <p className="text-sm text-gray-500 dark:text-slate-400 mb-7">Continue your learning journey with YT-Gurukul.</p>
 
       <StatusBanner status={status} />
 
@@ -135,7 +135,7 @@ function Login() {
           <div className="flex justify-end mt-0.5">
             <button
               type="button"
-              className="text-xs text-[#0866D9] hover:underline font-medium"
+              className="text-xs text-[#0866D9] dark:text-blue-400 hover:underline font-medium"
             >
               Forgot Password?
             </button>
@@ -149,9 +149,9 @@ function Login() {
             name="rememberMe"
             checked={form.rememberMe}
             onChange={handleChange}
-            className="w-4 h-4 rounded border-gray-300 accent-[#0866D9] cursor-pointer"
+            className="w-4 h-4 rounded border-gray-300 dark:border-slate-600 accent-[#0866D9] cursor-pointer"
           />
-          <span className="text-sm text-gray-600">Remember me</span>
+          <span className="text-sm text-gray-600 dark:text-slate-300">Remember me</span>
         </label>
 
         {/* Submit */}
@@ -162,15 +162,15 @@ function Login() {
 
       {/* Divider */}
       <div className="flex items-center gap-3 my-6">
-        <div className="flex-1 h-px bg-gray-200" />
-        <span className="text-xs text-gray-400">or</span>
-        <div className="flex-1 h-px bg-gray-200" />
+        <div className="flex-1 h-px bg-gray-200 dark:bg-slate-600" />
+        <span className="text-xs text-gray-400 dark:text-slate-500">or</span>
+        <div className="flex-1 h-px bg-gray-200 dark:bg-slate-600" />
       </div>
 
       {/* Switch to Register */}
-      <p className="text-center text-sm text-gray-500">
+      <p className="text-center text-sm text-gray-500 dark:text-slate-400">
         Don&apos;t have an account?{' '}
-        <Link to="/register" className="text-[#0866D9] font-semibold hover:underline">
+        <Link to="/register" className="text-[#0866D9] dark:text-blue-400 font-semibold hover:underline">
           Create Account
         </Link>
       </p>

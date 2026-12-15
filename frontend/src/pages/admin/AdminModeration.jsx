@@ -11,18 +11,18 @@ function VideoRow({ video, onApprove, onReject, showActions = true }) {
   const [rejecting,    setRejecting]    = useState(false)
 
   return (
-    <div className="bg-white rounded-xl border border-gray-100 shadow-sm p-4 flex gap-4">
+    <div className="bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 shadow-sm p-4 flex gap-4">
       {video.thumbnail && (
-        <img src={video.thumbnail} alt={video.title} className="w-32 h-20 object-cover rounded-lg shrink-0 bg-gray-100" />
+        <img src={video.thumbnail} alt={video.title} className="w-32 h-20 object-cover rounded-lg shrink-0 bg-gray-100 dark:bg-slate-700" />
       )}
       <div className="flex-1 min-w-0 space-y-1.5">
-        <p className="font-medium text-gray-900 line-clamp-2 text-sm leading-snug">{video.title}</p>
-        <p className="text-xs text-gray-500">{video.channelName} · {video.duration}</p>
+        <p className="font-medium text-gray-900 dark:text-slate-100 line-clamp-2 text-sm leading-snug">{video.title}</p>
+        <p className="text-xs text-gray-500 dark:text-slate-400">{video.channelName} · {video.duration}</p>
         {video.reportCount > 0 && (
           <p className="text-xs text-red-500 flex items-center gap-1"><Flag size={11} /> {video.reportCount} report{video.reportCount !== 1 ? 's' : ''}</p>
         )}
         {video.rejectionReason && (
-          <p className="text-xs text-gray-400">Rejected: {video.rejectionReason}</p>
+          <p className="text-xs text-gray-400 dark:text-slate-500">Rejected: {video.rejectionReason}</p>
         )}
         {showActions && (
           <div className="flex flex-wrap gap-2 pt-1">
@@ -38,14 +38,14 @@ function VideoRow({ video, onApprove, onReject, showActions = true }) {
             ) : (
               <div className="flex gap-1">
                 <input value={rejectReason} onChange={e => setRejectReason(e.target.value)}
-                  placeholder="Reason (optional)" className="border border-gray-200 rounded-lg px-2 py-1 text-xs outline-none focus:border-red-400 w-36" />
+                  placeholder="Reason (optional)" className="border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-gray-900 dark:text-slate-100 rounded-lg px-2 py-1 text-xs outline-none focus:border-red-400 w-36" />
                 <button onClick={() => onReject(video.youtubeId, rejectReason)}
                   className="px-2 py-1 bg-red-500 text-white text-xs rounded-lg cursor-pointer">Confirm</button>
-                <button onClick={() => setRejecting(false)} className="px-2 py-1 text-gray-500 cursor-pointer"><X size={12} /></button>
+                <button onClick={() => setRejecting(false)} className="px-2 py-1 text-gray-500 dark:text-slate-400 cursor-pointer"><X size={12} /></button>
               </div>
             )}
             <a href={`https://youtube.com/watch?v=${video.youtubeId}`} target="_blank" rel="noopener noreferrer"
-              className="flex items-center gap-1 px-3 py-1.5 border border-gray-200 text-gray-500 text-xs rounded-lg hover:border-gray-400 cursor-pointer">
+              className="flex items-center gap-1 px-3 py-1.5 border border-gray-200 dark:border-slate-600 text-gray-500 dark:text-slate-400 text-xs rounded-lg hover:border-gray-400 cursor-pointer">
               <ExternalLink size={12} /> YouTube
             </a>
           </div>

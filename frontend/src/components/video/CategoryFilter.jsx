@@ -13,7 +13,7 @@ function CategoryFilter({ categories, selected, onChange }) {
             className={`flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-sm font-medium whitespace-nowrap border transition-all shrink-0 cursor-pointer
               ${isActive
                 ? 'bg-[#0866D9] border-[#0866D9] text-white shadow-sm'
-                : 'bg-white border-gray-200 text-gray-600 hover:border-[#0866D9] hover:text-[#0866D9]'
+                : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-[#0866D9] hover:text-[#0866D9] dark:hover:border-blue-400 dark:hover:text-blue-400'
               }`}
           >
             <span>{cat.icon}</span>
