@@ -145,24 +145,46 @@ export const search = async (req, res) => {
    API key stays server-side. All results filtered for educational relevance.
  ────────────────────────────────────────────────────────────────────────── */
 
-// Terms that block clearly non-educational searches
+// ── Terms that block clearly non-educational searches ─────────────────────
+// IMPORTANT: Use specific multi-word phrases only. Single common words like
+// "song", "movie", "entertainment" would block valid educational queries such
+// as "movie recommendation algorithm" or "entertainment technology course".
 const BLOCKED_SEARCH_TERMS = [
-  'song', 'songs', 'music video', 'movie', 'full film', 'trailer', 'comedy show',
-  'prank', 'vlog day', 'gaming stream', 'gameplay', 'mukbang', 'asmr',
-  'celebrity gossip', 'reaction video', 'roast video', 'dance video',
-  'entertainment', 'meme compilation', 'viral video',
+  'music video', 'official music', 'official song', 'full song',
+  'full movie', 'movie trailer', 'web series watch',
+  'comedy prank', 'daily vlog', 'travel vlog', 'live gaming stream',
+  'mukbang video', 'asmr channel',
+  'celebrity gossip', 'celebrity interview',
+  'reaction video', 'roast video', 'dance video', 'dance challenge',
+  'viral challenge', 'meme compilation',
 ]
 
-// EDU signals used to bias keyword searches
+// ── EDU signals used to bias keyword search queries ───────────────────────
+// If none of these appear in the query, we append " tutorial" so YouTube
+// returns more educational-flavoured results.
 const EDU_SIGNALS = [
-  'tutorial', 'course', 'lecture', 'learn', 'programming', 'coding', 'code',
-  'explained', 'study', 'lesson', 'how to', 'beginner', 'advanced',
+  // Explicit learning terms
+  'tutorial', 'course', 'lecture', 'learn', 'study', 'lesson', 'class',
+  'explained', 'beginner', 'advanced', 'masterclass', 'bootcamp',
+  // Programming languages & topics
+  'programming', 'coding', 'code', 'development',
   'python', 'javascript', 'java', 'react', 'node', 'sql', 'html', 'css',
-  'data science', 'machine learning', 'ai', 'web development', 'algorithm',
-  'computer science', 'mathematics', 'science', 'engineering', 'gate', 'exam',
-  'build', 'create', 'develop', 'implement', 'full stack', 'backend', 'frontend',
-  'mern', 'mean', 'django', 'flask', 'docker', 'kubernetes', 'cloud', 'devops',
-  'typescript', 'kotlin', 'golang', 'leetcode', 'dsa', 'data structures',
+  'mern', 'mean', 'django', 'flask', 'docker', 'kubernetes',
+  'typescript', 'kotlin', 'golang', 'leetcode', 'dsa', 'data structure',
+  'algorithm', 'recursion', 'sorting', 'binary search',
+  // Web / tech
+  'web development', 'full stack', 'backend', 'frontend', 'api', 'rest api',
+  'cloud', 'devops', 'microservice', 'design pattern',
+  // Academic
+  'computer science', 'mathematics', 'science', 'physics', 'engineering',
+  'gate', 'exam', 'placement', 'interview', 'college',
+  // Data & AI
+  'data science', 'machine learning', 'deep learning', 'artificial intelligence', 'nlp',
+  // Build/create
+  'build', 'create', 'project', 'implement',
+  // Channel name signals (so "@chaiaurcode" and "Chai aur Code" keep their query intact)
+  'codewithharry', 'apna college', 'chai aur code', 'neso academy',
+  'gate smashers', 'love babbar', 'striver', 'hitesh choudhary',
 ]
 
 /** Returns true if the query looks like a @handle or channel name. */
@@ -177,6 +199,9 @@ export const textSearch = async (req, res) => {
     const catSlug   = (req.query.category || '').trim()
     const duration  = (['short','medium','long'].includes(req.query.duration)) ? req.query.duration : undefined
     const pageToken = (req.query.pageToken || '').trim()
+    // sortBy maps to YouTube's `order` parameter (same values as EduTrack)
+    const sortBy    = (['relevance','date','viewCount','rating'].includes(req.query.sortBy))
+                      ? req.query.sortBy : 'relevance'
 
     if (!rawQuery || rawQuery.length < 2)
       return res.status(400).json({ success: false, message: 'Search query must be at least 2 characters.' })
@@ -229,8 +254,8 @@ export const textSearch = async (req, res) => {
         { maxResults: 12, pageToken }
       )
 
-      // 3. Filter – channel context means lighter filtering needed; still reject entertainment
-      const { passed, uncertain } = await filterVideos(rawVideos, { approvedChannelIds, rejectedIds })
+      // 3. Filter with lenient mode — channel context, show uncertain non-entertainment videos
+      const { passed, uncertain } = await filterVideos(rawVideos, { approvedChannelIds, rejectedIds, lenient: true })
       queueUncertainVideos(uncertain)
 
       const payload = {
@@ -240,7 +265,8 @@ export const textSearch = async (req, res) => {
         query:         sanitized,
         channel:       { id: channelInfo.channelId, name: channelInfo.channelName },
       }
-      searchCache.set(vidCacheKey, payload)
+      // Don't cache empty results — allow retry to get fresh data
+      if (passed.length > 0) searchCache.set(vidCacheKey, payload)
       return res.json({ success: true, ...payload, fromCache: false })
     }
 
@@ -254,12 +280,14 @@ export const textSearch = async (req, res) => {
       if (cat) finalQuery = `${finalQuery} ${cat.name}`
     }
 
-    const cacheKey = `text:${sanitized}:${catSlug}:${duration || 'any'}:${pageToken}`
+    const cacheKey = `text:${sanitized}:${catSlug}:${duration || 'any'}:${sortBy}:${pageToken}`
     const cached   = searchCache.get(cacheKey)
     if (cached) return res.json({ success: true, ...cached, fromCache: true })
 
-    const ytResult = await searchVideos({ query: finalQuery, pageToken, maxResults: 12, videoDuration: duration })
-    const { passed, uncertain } = await filterVideos(ytResult.videos, { approvedChannelIds, rejectedIds })
+    // Fetch 20 results so enough survive filter attrition (same approach as EduTrack's 50-fetch)
+    const ytResult = await searchVideos({ query: finalQuery, pageToken, maxResults: 20, videoDuration: duration, order: sortBy })
+    // lenient: true — text search has explicit educational intent, show benign-uncertain too
+    const { passed, uncertain } = await filterVideos(ytResult.videos, { approvedChannelIds, rejectedIds, lenient: true })
     queueUncertainVideos(uncertain)
 
     const payload = {
@@ -267,8 +295,10 @@ export const textSearch = async (req, res) => {
       nextPageToken: ytResult.nextPageToken,
       totalResults:  ytResult.totalResults,
       query:         sanitized,
+      sortBy,
     }
-    searchCache.set(cacheKey, payload)
+    // Don't cache empty results — allow retry to get fresh data from YouTube
+    if (passed.length > 0) searchCache.set(cacheKey, payload)
     return res.json({ success: true, ...payload, fromCache: false })
   } catch (err) {
     return handleYtError(res, err)

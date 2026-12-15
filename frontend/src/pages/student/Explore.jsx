@@ -2,7 +2,7 @@
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   LogOut, AlertCircle, SearchX, Wifi, BookOpen,
-  Filter, ChevronDown, Layers, Clock, X,
+  Filter, ChevronDown, Layers, Clock, X, ArrowUpDown,
 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { videoService } from '../../services/videoService'
@@ -14,12 +14,19 @@ import TopicSelector from '../../components/video/TopicSelector'
 import VideoCard from '../../components/video/VideoCard'
 import { VideoGridSkeleton } from '../../components/video/VideoSkeleton'
 
-// ── Duration filter options ────────────────────────────────────────────────
+// ── Filter options ─────────────────────────────────────────────────────────
 const DURATION_OPTIONS = [
   { value: 'any',    label: 'Any length' },
   { value: 'short',  label: '< 4 min' },
   { value: 'medium', label: '4 – 20 min' },
   { value: 'long',   label: '20 min+' },
+]
+
+const SORT_OPTIONS = [
+  { value: 'relevance', label: 'Most Relevant' },
+  { value: 'viewCount', label: 'Most Viewed' },
+  { value: 'date',      label: 'Latest' },
+  { value: 'rating',    label: 'Top Rated' },
 ]
 
 // ── Navbar ─────────────────────────────────────────────────────────────────
@@ -45,7 +52,7 @@ function TopNav({ onLogout }) {
 }
 
 // ── Filter bar ─────────────────────────────────────────────────────────────
-function FilterBar({ duration, onDuration, category, onCategory, categories }) {
+function FilterBar({ duration, onDuration, category, onCategory, categories, sortBy, onSortBy }) {
   const [catOpen, setCatOpen] = useState(false)
   const ref = useRef(null)
 
@@ -55,10 +62,33 @@ function FilterBar({ duration, onDuration, category, onCategory, categories }) {
     return () => document.removeEventListener('mousedown', outside)
   }, [])
 
-  const activeCat = categories.find((c) => c.slug === category)
+  const activeCat  = categories.find((c) => c.slug === category)
+  const activeSort = SORT_OPTIONS.find((s) => s.value === sortBy) || SORT_OPTIONS[0]
 
   return (
     <div className="flex flex-wrap items-center gap-3">
+      {/* Sort chips */}
+      <div className="flex items-center gap-1.5 flex-wrap">
+        <ArrowUpDown size={13} className="text-gray-400 dark:text-slate-500 shrink-0" />
+        <span className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider">Sort</span>
+        {SORT_OPTIONS.map((opt) => (
+          <button
+            key={opt.value}
+            onClick={() => onSortBy(opt.value)}
+            className={`px-3 py-1 rounded-full text-xs font-medium border transition-all cursor-pointer
+              ${sortBy === opt.value
+                ? 'bg-[#0866D9] border-[#0866D9] text-white'
+                : 'bg-white dark:bg-slate-700 border-gray-200 dark:border-slate-600 text-gray-600 dark:text-slate-300 hover:border-[#0866D9] hover:text-[#0866D9] dark:hover:border-blue-400 dark:hover:text-blue-400'
+              }`}
+          >
+            {opt.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Divider */}
+      <div className="hidden sm:block w-px h-5 bg-gray-200 dark:bg-slate-700" />
+
       {/* Duration chips */}
       <div className="flex items-center gap-1.5 flex-wrap">
         <Clock size={13} className="text-gray-400 dark:text-slate-500 shrink-0" />
@@ -224,6 +254,7 @@ function Explore() {
   const [searchQuery,    setSearchQuery]    = useState(searchParams.get('q')        || '')
   const [filterDuration, setFilterDuration] = useState(searchParams.get('duration') || 'any')
   const [filterCategory, setFilterCategory] = useState(searchParams.get('fcat')     || '')
+  const [filterSortBy,   setFilterSortBy]   = useState(searchParams.get('sortBy')   || 'relevance')
   const [searchResults,  setSearchResults]  = useState([])
   const [searchToken,    setSearchToken]    = useState(null)
   const [searchLoading,  setSearchLoading]  = useState(false)
@@ -253,6 +284,7 @@ function Explore() {
       params.q = searchQuery
       if (filterDuration && filterDuration !== 'any') params.duration = filterDuration
       if (filterCategory) params.fcat = filterCategory
+      if (filterSortBy && filterSortBy !== 'relevance') params.sortBy = filterSortBy
     } else {
       if (browseCategory) params.category = browseCategory
       if (browseTopic)    params.topic    = browseTopic
@@ -261,11 +293,11 @@ function Explore() {
   }, [searchQuery, filterDuration, filterCategory, browseCategory, browseTopic, setSearchParams])
 
   // ── Fetch text-search results ──────────────────────────────────────────
-  const runSearch = useCallback(async (q, cat, dur, token = '') => {
+  const runSearch = useCallback(async (q, cat, dur, sortByVal, token = '') => {
     if (token) { setSearchLoadMore(true) }
     else       { setSearchLoading(true); setSearchError(null); setSearchFetched(false); setSearchChannel(null) }
     try {
-      const result = await videoService.textSearch({ q, category: cat, duration: dur, pageToken: token })
+      const result = await videoService.textSearch({ q, category: cat, duration: dur, sortBy: sortByVal, pageToken: token })
       if (token) setSearchResults((p) => [...p, ...(result.videos || [])])
       else       setSearchResults(result.videos || [])
       setSearchToken(result.nextPageToken || null)
@@ -284,8 +316,8 @@ function Explore() {
     if (!searchQuery) return
     setSearchResults([])
     setSearchFetched(false)
-    runSearch(searchQuery, filterCategory, filterDuration)
-  }, [searchQuery, filterCategory, filterDuration, runSearch])
+    runSearch(searchQuery, filterCategory, filterDuration, filterSortBy)
+  }, [searchQuery, filterCategory, filterDuration, filterSortBy, runSearch])
 
   // ── Fetch browse results ───────────────────────────────────────────────
   const runBrowse = useCallback(async (cat, top, token = '') => {
@@ -373,6 +405,8 @@ function Explore() {
                 category={filterCategory}
                 onCategory={setFilterCategory}
                 categories={categories}
+                sortBy={filterSortBy}
+                onSortBy={setFilterSortBy}
               />
             </div>
           )}
@@ -384,7 +418,7 @@ function Explore() {
             {searchLoading ? (
               <VideoGridSkeleton count={12} />
             ) : searchError ? (
-              <ErrorState message={searchError} onRetry={() => runSearch(searchQuery, filterCategory, filterDuration)} />
+              <ErrorState message={searchError} onRetry={() => runSearch(searchQuery, filterCategory, filterDuration, filterSortBy)} />
             ) : searchFetched && searchResults.length === 0 ? (
               <EmptySearch query={searchQuery} />
             ) : searchFetched ? (
@@ -403,7 +437,7 @@ function Explore() {
                 </div>
                 {searchToken && (
                   <LoadMoreButton
-                    onClick={() => runSearch(searchQuery, filterCategory, filterDuration, searchToken)}
+                    onClick={() => runSearch(searchQuery, filterCategory, filterDuration, filterSortBy, searchToken)}
                     loading={searchLoadMore}
                   />
                 )}
@@ -462,3 +496,4 @@ function Explore() {
 }
 
 export default Explore
+

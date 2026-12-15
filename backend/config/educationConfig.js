@@ -229,42 +229,63 @@ export const EDU_BOOST_KEYWORDS = [
   'beginners guide', 'beginners tutorial', 'step by step', 'hands on',
   'full course', 'complete course', 'crash course', 'mini course', 'bootcamp',
   'masterclass', 'workshop', 'webinar', 'training', 'series', 'playlist',
-  'part 1', 'episode 1', 'module', 'chapter', 'unit',
+  'part 1', 'episode 1', 'module', 'chapter', 'unit', 'class',
   'notes', 'important questions', 'previous year', 'solved examples',
-  // Programming / tech – explicit keywords
+
+  // Programming languages & frameworks
   'programming', 'coding', 'code', 'development', 'developer', 'develop',
-  'algorithms', 'data structures', 'computer science',
-  'web development', 'backend', 'frontend', 'full stack',
-  'database', 'api', 'rest api', 'framework', 'library', 'deployment',
-  'devops', 'cloud', 'docker', 'kubernetes',
-  'python', 'javascript', 'java', 'c++', 'react', 'node',
+  'python', 'javascript', 'java', 'c++', 'c language', 'react', 'node',
   'mern', 'mean', 'django', 'flask', 'express', 'next.js', 'vue', 'angular',
-  'typescript', 'kotlin', 'swift', 'golang', 'rust', 'php',
-  // Natural build / create / understand terms (common in Chai aur Code style titles)
+  'typescript', 'kotlin', 'swift', 'golang', 'rust', 'php', 'ruby',
+  'html', 'css', 'sass', 'bootstrap', 'tailwind',
+
+  // Computer Science concepts (singular so substring matches plural too)
+  'algorithm', 'data structure', 'recursion', 'sorting', 'searching',
+  'binary search', 'linked list', 'tree', 'graph', 'queue', 'stack',
+  'hash', 'dynamic programming', 'greedy', 'backtracking', 'complexity',
+  'big o', 'time complexity', 'space complexity', 'pointer', 'memory',
+  'operating system', 'process', 'thread', 'deadlock', 'scheduling',
+  'computer network', 'protocol', 'http', 'tcp', 'ip address',
+  'database', 'sql', 'nosql', 'query', 'normalization', 'transaction',
+  'object oriented', 'oop', 'inheritance', 'polymorphism', 'encapsulation',
+  'design pattern', 'singleton', 'factory', 'mvc', 'microservice',
+
+  // Build / create / understand terms
   'build', 'building', 'create', 'creating', 'implement', 'implementing',
-  'understand', 'understanding', 'basics', 'basic', 'fundamentals', 'fundamental',
-  'concept', 'concepts', 'principle', 'theory', 'practical', 'practice',
-  'project', 'projects', 'app', 'application', 'website', 'portfolio',
-  'function', 'class', 'variable', 'array', 'object', 'string', 'loop',
-  'async', 'await', 'promise', 'callback', 'event', 'component',
-  'server', 'client', 'deploy', 'configure', 'setup', 'install',
-  'debug', 'debugging', 'test', 'testing', 'review', 'overview',
-  // Academic
+  'understand', 'understanding', 'basics', 'basic', 'fundamental',
+  'concept', 'principle', 'theory', 'practical', 'practice',
+  'project', 'app', 'application', 'website', 'portfolio',
+  'function', 'variable', 'array', 'object', 'string', 'loop',
+  'async', 'await', 'promise', 'callback', 'api', 'rest api', 'graphql',
+
+  // Tech stack & tools
+  'web development', 'backend', 'frontend', 'full stack',
+  'devops', 'cloud', 'docker', 'kubernetes', 'aws', 'azure',
+  'git', 'github', 'version control', 'terminal', 'linux', 'command line',
+  'vs code', 'ide', 'debug', 'debugging', 'test', 'testing',
+
+  // Academic & exams
   'mathematics', 'math', 'science', 'physics', 'chemistry', 'biology',
-  'engineering', 'education', 'academics', 'university', 'college',
-  'classroom', 'syllabus', 'semester', 'exam preparation', 'practice problems',
-  'gate', 'nielit', 'upsc', 'jee', 'neet', 'competitive exam',
-  // Data / AI
-  'machine learning', 'deep learning', 'artificial intelligence', 'ai tutorial',
-  'data science', 'data analysis', 'data analytics', 'nlp', 'neural network',
+  'engineering', 'education', 'university', 'college',
+  'exam', 'gate', 'nielit', 'placement', 'interview', 'aptitude',
+  'competitive programming', 'leetcode', 'hackerrank', 'coding round',
+
+  // Data & AI
+  'machine learning', 'deep learning', 'artificial intelligence',
+  'data science', 'data analysis', 'nlp', 'neural network', 'model',
+  'pandas', 'numpy', 'tensorflow', 'pytorch', 'scikit',
+
   // Security
-  'cyber security', 'ethical hacking', 'network security', 'penetration testing',
-  // Career / skill
+  'cyber security', 'ethical hacking', 'network security', 'penetration',
+
+  // Career
   'interview preparation', 'placement preparation', 'skill development',
-  'problem solving', 'competitive programming', 'leetcode', 'git tutorial',
+  'problem solving', 'resume', 'roadmap',
+
   // Indian educational context
-  'in hindi', 'hindi mein', 'tutorial hindi', 'course hindi',
-  'seekhein', 'sikho', 'seekho', 'padhai', 'class',
+  'in hindi', 'hindi mein', 'tutorial hindi',
+  'seekhein', 'sikho', 'seekho', 'padhai',
+  'what is', 'how does', 'why do we', 'difference between',
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -278,8 +299,8 @@ export const EDUCATIONAL_EXCEPTIONS = [
   'unity tutorial', 'unreal engine tutorial',
   'music theory', 'music programming', 'sound programming', 'audio programming',
   'movie recommendation algorithm', 'recommendation system tutorial',
-  'sports analytics', 'sports data science', 'sports statistics',
-  'comedy game show questions', // board game questions used in education
+  'sports analytics','reaction', 'sports data science', 'sports statistics',
+  'comedy game show questions',// board game questions used in education
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════

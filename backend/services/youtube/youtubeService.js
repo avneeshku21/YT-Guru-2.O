@@ -294,11 +294,20 @@ export function applyContentFilters(video, { approvedChannelIds, blocklist, stro
 /**
  * Search YouTube for educational content.
  * The query must be pre-validated by the controller before calling here.
+ *
+ * @param {object} opts
+ * @param {string}  opts.query           Sanitized educational search query
+ * @param {string}  [opts.pageToken]     YouTube pagination token
+ * @param {number}  [opts.maxResults=20] Results per page (20 to survive filter attrition)
+ * @param {string}  [opts.videoDuration] 'short'|'medium'|'long'
+ * @param {string}  [opts.channelId]     Restrict to this channel
+ * @param {string}  [opts.order]         'relevance'|'date'|'viewCount'|'rating'
  */
-export async function searchVideos({ query, pageToken = '', maxResults = 12, videoDuration, channelId } = {}) {
+export async function searchVideos({ query, pageToken = '', maxResults = 20, videoDuration, channelId, order } = {}) {
   const q = query?.trim()
   if (!q) throw new Error('Search query is required.')
 
+  const validOrders = ['relevance', 'date', 'viewCount', 'rating', 'title']
   const searchData = await ytFetch('search', {
     part:              'snippet',
     type:              'video',
@@ -308,7 +317,8 @@ export async function searchVideos({ query, pageToken = '', maxResults = 12, vid
     maxResults,
     pageToken:         pageToken || undefined,
     videoDuration:     ['short','medium','long'].includes(videoDuration) ? videoDuration : undefined,
-    channelId:         channelId || undefined,   // restrict to specific channel when provided
+    channelId:         channelId || undefined,
+    order:             validOrders.includes(order) ? order : undefined,
   })
 
   const ids = (searchData.items || []).map((i) => i.id?.videoId).filter(Boolean)
@@ -421,12 +431,22 @@ export async function getVideoDetails(videoId) {
 /**
  * Run filters on a batch of raw YouTube results.
  *
+ * @param {object} opts
+ * @param {Set}    opts.approvedChannelIds  Channel IDs that are pre-approved
+ * @param {Set}    opts.rejectedIds         Video IDs the admin has rejected
+ * @param {boolean} [opts.lenient=false]
+ *   When true (text-search / channel-search), uncertain videos that have
+ *   NO entertainment signals are also added to `passed` so students can
+ *   see them.  They are still queued for admin review regardless.
+ *   This prevents 0-result pages caused by strict keyword matching while
+ *   still blocking genuine entertainment content.
+ *
  * Returns:
- *   passed    – videos cleared to show students
- *   uncertain – videos that need admin review (status = "pending")
- *   rejected  – videos silently discarded
+ *   passed    – videos to show students (always includes firmly-educational;
+ *               in lenient mode also includes benign-uncertain)
+ *   uncertain – ALL uncertain videos (admin review queue, independent of mode)
  */
-export async function filterVideos(rawVideos, { approvedChannelIds, rejectedIds }) {
+export async function filterVideos(rawVideos, { approvedChannelIds, rejectedIds, lenient = false }) {
   const { blocklist, strongBlocklist, eduKeywords } = await getFilterConfig()
 
   const passed    = []
@@ -446,7 +466,16 @@ export async function filterVideos(rawVideos, { approvedChannelIds, rejectedIds 
     if (result === 'pass') {
       passed.push({ ...v, isApprovedChannel: approvedChannelIds.has(v.channelId), filterReason: reason })
     } else if (result === 'uncertain') {
+      // Always queue for admin review
       uncertain.push({ ...v, filterReason: reason })
+
+      // In lenient mode: also show to students if no entertainment signal present.
+      // This handles legitimate educational videos that lack explicit edu keywords
+      // in the title/description (e.g. "What is Recursion? | #31") and very-short
+      // clips from known educational creators.
+      if (lenient && !reason.includes('entertainment')) {
+        passed.push({ ...v, isApprovedChannel: approvedChannelIds.has(v.channelId), filterReason: reason })
+      }
     }
     // 'reject' → silently dropped
   }
