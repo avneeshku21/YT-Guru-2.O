@@ -411,7 +411,7 @@ export const EDU_BOOST_KEYWORDS = [
   'python', 'javascript', 'java', 'c++', 'c language', 'react', 'node',
   'mern', 'mean', 'django', 'flask', 'express', 'next.js', 'vue', 'angular',
   'typescript', 'kotlin', 'swift', 'golang', 'rust', 'php', 'ruby',
-  'html', 'css', 'sass', 'bootstrap', 'tailwind',
+  'html', 'css', 'sass', 'bootstrap', 'tailwind','material ui',
 
   // Computer Science concepts (singular so substring matches plural too)
   'algorithm', 'data structure', 'recursion', 'sorting', 'searching',
@@ -454,7 +454,7 @@ export const EDU_BOOST_KEYWORDS = [
 
   // Career
   'interview preparation', 'placement preparation', 'skill development',
-  'problem solving', 'resume', 'roadmap',
+  'problem solving', 'resume', 'roadmap','career guidance',
 
   // Indian educational context
   'in hindi', 'hindi mein', 'tutorial hindi',
