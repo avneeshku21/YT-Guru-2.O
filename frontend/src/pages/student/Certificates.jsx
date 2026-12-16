@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { LogOut, Award, Download, Share2, CheckCircle2, Lock } from 'lucide-react'
+import { LogOut, Award, Download, Share2, CheckCircle2, Lock, ArrowLeft } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { certificateService } from '../../services/progressService'
 import Logo from '../../components/Logo'
@@ -206,7 +206,13 @@ function Certificates() {
             <Award size={18} className="text-yellow-500" />
             <h1 className="text-xl font-bold text-gray-800 dark:text-slate-100">My Certificates</h1>
           </div>
-          <Link to="/analytics" className="text-sm text-[#0866D9] dark:text-blue-400 hover:underline">← Analytics</Link>
+          <Link
+            to="/analytics"
+            className="flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-slate-300 hover:text-[#0866D9] dark:hover:text-blue-400 bg-white dark:bg-slate-700 border border-gray-200 dark:border-slate-600 hover:border-[#0866D9] dark:hover:border-blue-400 px-3 py-1.5 rounded-xl transition-colors"
+          >
+            <ArrowLeft size={14} />
+            Analytics
+          </Link>
         </div>
 
         {copied && (

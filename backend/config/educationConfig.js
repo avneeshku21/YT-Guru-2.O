@@ -215,6 +215,180 @@ export const STRONG_ENTERTAINMENT_BLOCKLIST = [
   'celebrity interview', 'award show', 'filmi gossip',
   // Viral / challenge
   'viral challenge', 'tiktok viral', 'reel viral',
+   // Comedy
+  'funny videos',
+  'stand up comedy',
+  'roast video',
+  'prank videos',
+  'comedy skits',
+  'meme compilation',
+  'funny reactions',
+// 5. Reality Shows & Television
+  'bigg boss', 'kbc episode', 'indian idol',
+  'dance plus', 'reality show', 'reality tv clips',
+  'tv serial episode', 'daily soap episode',
+  'talk show clips', 'talent show audition',
+  'game show episode', 'comedy show episode',
+  'tv show highlights', 'reality show highlights',
+  'celebrity reality show',
+
+  // 6. Celebrity & Gossip
+  'celebrity gossip', 'celebrity news',
+  'bollywood gossip', 'paparazzi videos',
+  'celebrity lifestyle', 'celebrity controversy',
+  'film industry gossip', 'celebrity reaction',
+  'celebrity interview', 'award show',
+  'filmi gossip', 'movie promotion',
+  'celebrity fashion',
+
+  // 7. Viral & Social Media Content
+  'viral challenge', 'tiktok viral', 'reel viral',
+  'instagram reels compilation', 'youtube shorts viral',
+  'viral shorts', 'trending reels', 'funny reels',
+  'lip sync video', 'dance challenge',
+  'viral meme compilation', 'social media trends',
+  'viral dance video', 'trend compilation',
+
+  // 8. Vlogs & Lifestyle Entertainment
+  'daily vlog', 'family vlog', 'couple vlog',
+  'lifestyle vlog', 'shopping vlog', 'travel vlog',
+  'food vlog', 'day in my life', 'morning routine',
+  'room tour', 'house tour', 'luxury lifestyle',
+  'celebrity lifestyle vlog', 'daily routine vlog',
+
+  // 9. Sports Entertainment
+  'cricket highlights', 'football highlights',
+  'sports bloopers', 'wwe highlights',
+  'wrestling highlights', 'match reaction',
+  'funny cricket moments', 'player funny moments',
+  'sports reaction', 'ipl entertainment',
+  'match highlights', 'sports entertainment',
+
+  // 10. Unboxing & Shopping Entertainment
+  'toy unboxing', 'surprise unboxing',
+  'blind box opening', 'shopping haul',
+  'fashion haul', 'luxury haul',
+  'toy review entertainment', 'satisfying unboxing',
+
+  // 11. Dance & Performance
+  'dance performance', 'dance cover',
+  'choreography performance', 'dance competition',
+  'dance reality show', 'freestyle dance',
+  'wedding dance performance', 'stage performance',
+  'music performance', 'live concert',
+
+  // 12. Reaction & Entertainment Commentary
+  'reaction compilation', 'funny reaction video',
+  'celebrity reaction video', 'movie reaction',
+  'song reaction', 'viral video reaction',
+  'roast compilation', 'meme reaction',
+  'entertainment commentary',
+
+  // 13. Kids Entertainment
+  'cartoon episodes', 'animated movie',
+  'nursery rhymes', 'kids entertainment',
+  'funny cartoon', 'cartoon comedy',
+  'toy playing videos', 'kids fun videos',
+  'animated comedy',
+
+  // 14. ASMR & Satisfying Entertainment
+  'satisfying videos', 'oddly satisfying',
+  'relaxing music', 'asmr eating',
+  'mukbang', 'food eating challenge',
+  'sleep music', 'rain sounds for sleeping',
+  'relaxation music', 'ambient music',
+
+  // 15. Challenges & Stunts
+  '24 hour challenge', 'last to leave challenge',
+  'food challenge', 'eating challenge',
+  'extreme challenge', 'crazy stunts',
+  'dangerous stunts', 'funny challenge',
+  'couple challenge', 'viral challenge video',
+
+  // 16. Entertainment News
+  'entertainment news', 'bollywood news',
+  'celebrity updates', 'movie industry news',
+  'gossip news', 'film gossip',
+  'celebrity lifestyle news',
+
+  // 17. General Non-Educational Content
+  'funny compilation', 'entertainment compilation',
+  'best funny moments', 'top viral videos',
+  'most hilarious moments', 'random entertainment',
+  'time pass videos', 'fun videos',
+  'comedy entertainment', 'viral entertainment',
+  'funny skits', 'prank videos', 'internet trends', 'viral content',
+  'meme compilation', 'reaction videos', 'entertainment clips', 'funny moments', 'viral challenges', 'prank compilations',
+  'comedy sketches', 'funny fails', 'viral pranks', 'internet memes', 'funny vines', 'humor videos',
+  'parody videos', 'satire videos', 'funny animations', 'comic sketches', 'humorous clips',
+  'sketch comedy', 'improv comedy', 'stand-up comedy', 'comedy routines', 'funny interviews',
+  'comedy parodies', 'satirical sketches', 'humorous commentary', 'funny reaction videos', 'comedy vlogs',
+  'funny challenges', 'prank reactions', 'viral skits', 'humorous parodies', 'comedy shorts',
+  'funny compilations', 'viral videos', 'entertainment news', 'celebrity gossip', 'movie reviews',
+  'tv show clips', 'music video reactions', 'behind the scenes', 'red carpet events', 'award show highlights',
+  'celebrity interviews', 'movie trailers', 'film reviews', 'entertainment podcasts', 'celebrity lifestyle', 'red carpet interviews', 'award show coverage', 'celebrity fashion', 'celebrity events', 'entertainment gossip',
+  'celebrity news', 'movie news', 'tv show news', 'music news', 'pop culture updates', 'celebrity rumors', 'entertainment updates', 'film industry news', 'tv industry news', 'music industry news', 'award show news', 'red carpet news',
+  'celebrity interviews', 'movie interviews', 'tv show interviews', 'music interviews', 'pop culture interviews', 'entertainment interviews', 'film industry interviews', 'tv industry interviews', 'music industry interviews', 'award show interviews', 'red carpet interviews',
+  'celebrity behind the scenes', 'movie behind the scenes', 'tv show behind the scenes', 'music behind the scenes', 'pop culture behind the scenes', 'entertainment behind the scenes', 'film industry behind the scenes', 'tv industry behind the scenes', 'music industry behind the scenes', 'award show behind the scenes', 'red carpet behind the scenes',
+  // Vlogs
+  'daily vlog',
+  'family vlog',
+  'couple vlog','travel vlog', 'adventure vlog',
+  'lifestyle vlog','food vlog', 'fitness vlog', 'travel diary', 'daily routine vlog', 'weekend vlog', 'holiday vlog', 'event vlog', 'morning routine vlog', 'night routine vlog', 'study vlog', 'work vlog', 'hobby vlog','pet vlog', 'college vlog', 'school vlog', 'friendship vlog', 'relationship vlog', 'parenting vlog', 'baby vlog', 'newborn vlog', 'pregnancy vlog', 
+  'shopping vlog',
+  'day in my life',
+
+  // Sports entertainment
+  'cricket highlights',
+  'football highlights',
+  'sports bloopers',
+  'wwe highlights',
+  'match reaction',
+
+  // Social media entertainment
+  'viral shorts','trending shorts', 'funny shorts', 'entertainment shorts', 'celebrity shorts', 'music shorts', 'comedy shorts', 'sports shorts', 'fashion shorts', 'gaming shorts', 'travel shorts', 'food shorts', 'fitness shorts', 'vlog shorts',
+  'trending reels','funny reels', 'entertainment reels', 'celebrity reels', 'music reels', 'comedy reels', 'sports reels', 'fashion reels', 'gaming reels', 'travel reels', 'food reels', 'fitness reels', 'vlog reels', 'viral reels',
+  'funny reels','viral reels', 'trending videos', 'viral videos', 'entertainment news', 'celebrity gossip', 'movie reviews', 'tv show clips', 'music video reactions', 'behind the scenes', 'red carpet events', 'award show highlights',
+  'lip sync video','reaction video', 'challenge video', 'prank video', 'tutorial video', 'unboxing video', 'haul video', 'vlog video', 'compilation video', 'review video', 'interview video', 'behind the scenes video', 'event coverage video', 'award show video', 'red carpet video',
+  'viral meme compilation',
+  'reaction compilation',
+  'prank compilation',
+  'tutorial compilation',
+  'unboxing compilation',
+  'haul compilation',
+  'vlog compilation',
+  'review compilation',
+  'interview compilation',
+  'event coverage compilation',
+  'award show compilation',
+  'red carpet compilation',
+  'celebrity behind the scenes', 'movie behind the scenes', 'tv show behind the scenes', 'music behind the scenes', 'pop culture behind the scenes', 'entertainment behind the scenes', 'film industry behind the scenes', 'tv industry behind the scenes', 'music industry behind the scenes', 'award show behind the scenes', 'red carpet behind the scenes',
+  // Celebrity and gossip
+  'celebrity gossip','entertainment gossip', 'hollywood gossip', 'bollywood gossip', 'fashion gossip', 'music gossip', 'tv gossip', 'movie gossip', 'sports gossip', 'viral gossip',
+  'bollywood gossip',
+  'paparazzi videos',
+  'celebrity controversy',
+  'movie promotion',
+
+  // Shopping entertainment
+  'toy unboxing',
+  'shopping haul',
+  'fashion haul',
+  'blind box opening',
+
+  // Gaming entertainment
+  'gaming funny moments',
+  'gaming montage',
+  'gaming memes',
+  'esports highlights',
+  'gaming shorts',
+
+  // TV entertainment
+  'tv show episode', 'tv show review', 'tv show news', 'tv show gossip', 'tv show trailer', 'tv show behind the scenes', 'movie episode', 'movie review', 'movie news', 'movie gossip', 'movie trailer', 'movie behind the scenes',
+  'daily soap episode',
+  'reality tv clips','reality tv review', 'reality tv news', 'reality tv gossip', 'reality tv trailer', 'reality tv behind the scenes',
+  'talk show clips', 'talk show review', 'talk show news', 'talk show gossip', 'talk show trailer', 'talk show behind the scenes',
+  'talent show audition', 'talent show review', 'talent show news', 'talent show gossip', 'talent show trailer', 'talent show behind the scenes',
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -286,6 +460,151 @@ export const EDU_BOOST_KEYWORDS = [
   'in hindi', 'hindi mein', 'tutorial hindi',
   'seekhein', 'sikho', 'seekho', 'padhai',
   'what is', 'how does', 'why do we', 'difference between',
+  // Computer Science & Information Technology
+'computer fundamentals', 'computer basics', 'computer architecture',
+'computer organization', 'digital electronics', 'digital logic',
+'compiler design', 'theory of computation', 'automata theory',
+'discrete mathematics', 'software engineering', 'software architecture',
+'system design', 'low level design', 'high level design',
+'data communication', 'distributed systems', 'parallel computing',
+'computer graphics', 'artificial intelligence', 'information systems',
+'computer applications', 'information technology',
+// Advanced Programming & Software Development
+'problem solving techniques', 'coding exercises', 'coding practice',
+'live coding', 'code along', 'source code explained',
+'project based learning', 'real world project',
+'end to end project', 'production ready application',
+'software development lifecycle', 'clean code',
+'code optimization', 'code refactoring', 'unit testing',
+'integration testing', 'automation testing', 'api development',
+'api integration', 'authentication', 'authorization',
+'jwt authentication', 'database design', 'web application',
+'responsive web design', 'progressive web app',
+'software deployment', 'application deployment',
+// Database & Data Engineering
+'mysql', 'postgresql', 'mongodb', 'mongoose', 'mariadb',
+'oracle database', 'redis', 'firebase', 'supabase',
+'data modeling', 'database management system', 'dbms',
+'er diagram', 'database schema', 'sql joins',
+'stored procedures', 'database indexing', 'database optimization',
+'data engineering', 'data pipeline', 'etl',
+'data warehouse', 'data lake', 'big data',
+'apache spark', 'hadoop', 'data visualization',
+// Artificial Intelligence & Generative AI
+'generative ai', 'large language model', 'llm',
+'prompt engineering', 'ai agents', 'agentic ai',
+'chatbot development', 'natural language processing',
+'computer vision', 'deep neural networks',
+'supervised learning', 'unsupervised learning',
+'reinforcement learning', 'model training',
+'model evaluation', 'feature engineering',
+'data preprocessing', 'fine tuning', 'rag',
+'retrieval augmented generation', 'vector database',
+'openai api', 'hugging face', 'langchain',
+'langgraph', 'transformers', 'scikit learn',
+'predictive analytics', 'time series analysis',
+// DevOps & Cloud Computing
+'continuous integration', 'continuous deployment',
+'ci cd', 'jenkins pipeline', 'github actions',
+'gitlab ci', 'docker compose', 'containerization',
+'virtualization', 'cloud computing', 'server management',
+'linux administration', 'shell scripting', 'bash scripting',
+'nginx', 'apache server', 'load balancing',
+'server monitoring', 'log management', 'infrastructure as code',
+'terraform', 'ansible', 'deployment pipeline',
+'cloud architecture', 'serverless computing',
+'kubernetes deployment', 'aws ec2', 'aws lambda',
+'azure cloud', 'google cloud platform',
+// Cybersecurity & Networking
+'information security', 'application security',
+'web security', 'networking fundamentals',
+'network configuration', 'firewall configuration',
+'cryptography', 'encryption', 'decryption',
+'authentication security', 'vulnerability assessment',
+'security awareness', 'owasp top 10',
+'secure coding', 'malware analysis',
+'digital forensics', 'incident response',
+'cloud security', 'penetration testing',
+'ethical hacking course', 'cyber law',
+// Mathematics
+'algebra', 'linear algebra', 'calculus',
+'differential equations', 'probability',
+'statistics', 'trigonometry', 'geometry',
+'number theory', 'mathematical reasoning',
+'numerical methods', 'quantitative aptitude',
+
+// Physics
+'classical mechanics', 'thermodynamics',
+'electromagnetism', 'optics', 'quantum physics',
+'electronics', 'semiconductor',
+
+// Chemistry
+'organic chemistry', 'inorganic chemistry',
+'physical chemistry', 'chemical reactions',
+
+// Biology
+'cell biology', 'genetics', 'molecular biology',
+'biotechnology', 'human physiology',
+
+// Engineering
+'electrical engineering', 'mechanical engineering',
+'civil engineering', 'electronics engineering',
+'computer engineering', 'control systems',
+'embedded systems', 'internet of things', 'iot',
+'robotics', 'arduino', 'raspberry pi',
+// Competitive Exams & Academic Preparation
+'gate preparation', 'upsc preparation',
+'ssc preparation', 'banking preparation',
+'railway exam preparation', 'nda preparation',
+'jee preparation', 'neet preparation',
+'cuet preparation', 'cat preparation',
+'ugc net preparation', 'nielit preparation',
+'o level', 'a level', 'b level',
+'ccc course', 'computer proficiency',
+'previous year question paper', 'mock test',
+'online test series', 'exam strategy',
+'question bank', 'practice questions',
+'solved question paper', 'revision classes',
+'last minute revision', 'exam oriented preparation',
+// Business & Management
+'business management', 'project management',
+'product management', 'human resource management',
+'financial management', 'marketing management',
+'digital marketing', 'business analytics',
+'accounting fundamentals', 'entrepreneurship',
+'business communication', 'leadership skills',
+'team management', 'strategic management',
+'operations management', 'supply chain management',
+'management information system', 'mis',
+// Career & Professional Development
+'career guidance', 'career roadmap',
+'technical interview', 'mock interview',
+'hr interview preparation', 'group discussion',
+'communication skills', 'spoken english',
+'english grammar', 'professional english',
+'public speaking', 'presentation skills',
+'email writing', 'technical writing',
+'soft skills training', 'personality development',
+'workplace communication', 'freelancing',
+'career development', 'professional development',
+'job readiness', 'internship preparation',
+// Indian Language Learning
+'hindi tutorial', 'hindi explanation',
+'hindi lecture', 'hindi course',
+'complete course in hindi',
+'programming in hindi',
+'coding in hindi',
+'computer course in hindi',
+'english tutorial',
+'tamil tutorial', 'telugu tutorial',
+'bengali tutorial', 'marathi tutorial',
+'gujarati tutorial', 'kannada tutorial',
+'malayalam tutorial',
+'step by step hindi',
+'asan bhasha mein',
+'saral bhasha mein',
+'udahran ke sath',
+'practical ke sath',
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -299,8 +618,8 @@ export const EDUCATIONAL_EXCEPTIONS = [
   'unity tutorial', 'unreal engine tutorial',
   'music theory', 'music programming', 'sound programming', 'audio programming',
   'movie recommendation algorithm', 'recommendation system tutorial',
-  'sports analytics','reaction', 'sports data science', 'sports statistics',
-  'comedy game show questions',// board game questions used in education
+  'sports analytics','reaction','songs','reels','reactions', 'sports', 'sports statistics',
+  'comedy game show questions', 'board game questions', 'trivia questions', // board game questions used in education
 ]
 
 // ═══════════════════════════════════════════════════════════════════════════

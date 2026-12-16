@@ -13,6 +13,7 @@ import AdminOverview        from '../pages/admin/AdminOverview'
 import AdminUsers           from '../pages/admin/AdminUsers'
 import AdminCategories      from '../pages/admin/AdminCategories'
 import AdminModeration      from '../pages/admin/AdminModeration'
+import MyPlaylists          from '../pages/student/MyPlaylists'
 import ProtectedRoute       from '../components/auth/ProtectedRoute'
 
 const Student = ({ children }) => (
@@ -38,6 +39,7 @@ function AppRoutes() {
       <Route path="/analytics"      element={<Student><Analytics /></Student>} />
       <Route path="/certificates"   element={<Student><Certificates /></Student>} />
       <Route path="/profile"        element={<Student><Profile /></Student>} />
+      <Route path="/playlists"      element={<Student><MyPlaylists /></Student>} />
 
       {/* Admin */}
       <Route path="/admin"            element={<Admin><AdminOverview /></Admin>} />

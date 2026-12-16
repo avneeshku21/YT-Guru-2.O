@@ -7,6 +7,7 @@ import adminRoutes       from "./routes/adminRoutes.js";
 import progressRoutes    from "./routes/progressRoutes.js";
 import goalRoutes        from "./routes/goalRoutes.js";
 import certificateRoutes from "./routes/certificateRoutes.js";
+import lmsRoutes         from "./routes/lmsRoutes.js";
 
 const app = express();
 
@@ -21,6 +22,7 @@ app.use("/api/admin",        adminRoutes);
 app.use("/api/progress",     progressRoutes);
 app.use("/api/goals",        goalRoutes);
 app.use("/api/certificates", certificateRoutes);
+app.use("/api/lms",          lmsRoutes);
 
 app.get("/api/health", (_req, res) => res.json({ success: true, message: "YT-Gurukul Backend is running" }));
 

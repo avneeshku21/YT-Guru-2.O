@@ -1,6 +1,8 @@
 import { useNavigate, Link } from 'react-router-dom'
-import { LogOut, User, Mail, GraduationCap, Sparkles, Search, BarChart2, Award } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { LogOut, User, Mail, GraduationCap, Sparkles, Search, BarChart2, Award, BookOpen, PlayCircle, Calendar, CheckCircle2, ChevronRight, Loader2 } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
+import { lmsService } from '../../services/lmsService'
 import Logo from '../../components/Logo'
 import ThemeToggle from '../../components/ThemeToggle'
 
@@ -22,6 +24,121 @@ function InfoRow({ icon: Icon, label, value }) {
       <div className="flex-1 min-w-0">
         <p className="text-xs text-gray-400 dark:text-slate-500 mb-0.5">{label}</p>
         <p className="text-sm font-medium text-gray-800 dark:text-slate-200 truncate">{value}</p>
+      </div>
+    </div>
+  )
+}
+
+/* ── LMS overview widget ─────────────────────────────────────────── */
+function LMSWidget() {
+  const [data,    setData]    = useState(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    lmsService.getDashboard()
+      .then(setData)
+      .catch(() => {})
+      .finally(() => setLoading(false))
+  }, [])
+
+  if (loading) return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex items-center justify-center min-h-[120px]">
+      <Loader2 size={20} className="animate-spin text-gray-300 dark:text-slate-600" />
+    </div>
+  )
+
+  const hasActivity = data && (data.totalPlaylists > 0 || data.totalVideos > 0)
+
+  return (
+    <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm overflow-hidden">
+      {/* Header */}
+      <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100 dark:border-slate-700">
+        <div className="flex items-center gap-2">
+          <BookOpen size={16} className="text-[#0866D9]" />
+          <h2 className="text-sm font-semibold text-gray-700 dark:text-slate-300">My Learning</h2>
+        </div>
+        <Link to="/playlists" className="flex items-center gap-1 text-xs text-[#0866D9] dark:text-blue-400 hover:underline font-medium">
+          Manage <ChevronRight size={12} />
+        </Link>
+      </div>
+
+      <div className="p-5">
+        {!hasActivity ? (
+          <div className="text-center py-4">
+            <p className="text-sm text-gray-500 dark:text-slate-400">No playlists yet.</p>
+            <Link to="/explore" className="text-xs text-[#0866D9] dark:text-blue-400 hover:underline mt-1 inline-block">
+              Explore videos to get started →
+            </Link>
+          </div>
+        ) : (
+          <>
+            {/* Stats row */}
+            <div className="grid grid-cols-3 gap-3 mb-4">
+              {[
+                { label: 'Playlists',  value: data.totalPlaylists,                     icon: BookOpen },
+                { label: 'Learning',   value: data.totalVideos - data.completedVideos, icon: PlayCircle },
+                { label: 'Completed',  value: data.completedVideos,                    icon: CheckCircle2 },
+              ].map(({ label, value, icon: Icon }) => (
+                <div key={label} className="text-center bg-gray-50 dark:bg-slate-700/40 rounded-xl py-3">
+                  <Icon size={15} className="text-[#0866D9] mx-auto mb-1" />
+                  <p className="text-lg font-bold text-gray-900 dark:text-slate-100">{value}</p>
+                  <p className="text-xs text-gray-400 dark:text-slate-500">{label}</p>
+                </div>
+              ))}
+            </div>
+
+            {/* Upcoming deadlines */}
+            {data.upcomingDeadlines?.length > 0 && (
+              <div className="mb-4">
+                <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                  Due this week
+                </p>
+                <div className="space-y-2">
+                  {data.upcomingDeadlines.slice(0, 2).map((v) => (
+                    <Link
+                      key={v.youtubeId}
+                      to={`/watch/${v.youtubeId}`}
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors group"
+                    >
+                      <Calendar size={13} className={`shrink-0 ${v.daysLeft === 0 ? 'text-red-500' : v.daysLeft <= 2 ? 'text-amber-500' : 'text-gray-400'}`} />
+                      <p className="text-xs text-gray-700 dark:text-slate-300 line-clamp-1 flex-1 group-hover:text-[#0866D9]">{v.title}</p>
+                      <span className={`text-xs font-medium shrink-0 ${v.daysLeft === 0 ? 'text-red-500' : v.daysLeft <= 2 ? 'text-amber-500' : 'text-gray-400 dark:text-slate-500'}`}>
+                        {v.daysLeft === 0 ? 'Today' : `${v.daysLeft}d`}
+                      </span>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {/* Currently learning */}
+            {data.currentlyLearning?.length > 0 && (
+              <div>
+                <p className="text-xs font-semibold text-gray-500 dark:text-slate-400 uppercase tracking-wider mb-2">
+                  Continue learning
+                </p>
+                <div className="space-y-1.5">
+                  {data.currentlyLearning.slice(0, 3).map((v) => (
+                    <Link
+                      key={v.youtubeId}
+                      to={`/watch/${v.youtubeId}`}
+                      className="flex items-center gap-2.5 p-2 rounded-xl hover:bg-gray-50 dark:hover:bg-slate-700/40 transition-colors group"
+                    >
+                      {v.thumbnail
+                        ? <img src={v.thumbnail} alt="" className="w-10 h-7 object-cover rounded-md shrink-0" />
+                        : <PlayCircle size={16} className="text-gray-300 shrink-0" />
+                      }
+                      <div className="flex-1 min-w-0">
+                        <p className="text-xs text-gray-700 dark:text-slate-300 line-clamp-1 group-hover:text-[#0866D9]">{v.title}</p>
+                        <p className="text-[10px] text-gray-400 dark:text-slate-500 truncate">{v.playlistName}</p>
+                      </div>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            )}
+          </>
+        )}
       </div>
     </div>
   )
@@ -49,7 +166,7 @@ function Dashboard() {
 
   return (
     <div className="min-h-screen bg-[#f5f7fa] dark:bg-slate-900">
-      {/* â”€â”€ Top nav â”€â”€ */}
+      {/* ── Top nav ── */}
       <header className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 sticky top-0 z-10">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between">
           <Logo size="sm" />
@@ -138,7 +255,21 @@ function Dashboard() {
             <span className="text-xs text-[#0866D9] dark:text-blue-400 font-medium">Edit profile &#8594;</span>
           </Link>
 
-          {/* â”€â”€ Explore videos card â”€â”€ */}
+          {/* ── My Playlists card ── */}
+          <Link
+            to="/playlists"
+            className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-3 min-h-[150px] hover:border-[#0866D9] hover:shadow-md transition-all group"
+          >
+            <div className="w-12 h-12 rounded-full bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center group-hover:bg-[#0866D9] transition-colors">
+              <BookOpen size={22} className="text-[#0866D9] group-hover:text-white transition-colors" />
+            </div>
+            <div>
+              <p className="font-semibold text-gray-800 dark:text-slate-200">My Playlists</p>
+              <p className="text-sm text-gray-400 dark:text-slate-500 mt-1">Manage your learning playlists</p>
+            </div>
+          </Link>
+
+          {/* ── Explore videos card ── */}
           <Link
             to="/explore"
             className="bg-white dark:bg-slate-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col items-center justify-center text-center gap-3 min-h-[180px] hover:border-[#0866D9] hover:shadow-md transition-all group"
@@ -181,6 +312,10 @@ function Dashboard() {
           </Link>
 
         </div>
+
+        {/* ── LMS learning overview ── */}
+        <LMSWidget />
+
       </main>
     </div>
   )

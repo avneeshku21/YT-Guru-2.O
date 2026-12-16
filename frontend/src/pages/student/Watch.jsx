@@ -1,11 +1,13 @@
 import { useState, useEffect } from 'react'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
-import { ArrowLeft, Eye, Flag, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, LogOut, ExternalLink } from 'lucide-react'
+import { ArrowLeft, Eye, Flag, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, LogOut, BookmarkPlus } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
 import { videoService } from '../../services/videoService'
 import { progressService } from '../../services/progressService'
 import Logo from '../../components/Logo'
 import ThemeToggle from '../../components/ThemeToggle'
+import EnrollModal from '../../components/lms/EnrollModal'
+import NoteEditor from '../../components/lms/NoteEditor'
 
 /* ── Helpers ─────────────────────────────────────────────────────────── */
 function formatCount(n) {
@@ -100,6 +102,7 @@ function Watch() {
   const [reportError, setReportError] = useState(null)
   const [completed,   setCompleted]   = useState(false)
   const [completing,  setCompleting]  = useState(false)
+  const [showEnroll,  setShowEnroll]  = useState(false)
 
   useEffect(() => {
     setLoading(true)
@@ -219,16 +222,6 @@ function Watch() {
                 {video.duration && <span className="bg-gray-100 dark:bg-slate-700 px-2 py-0.5 rounded text-xs font-medium dark:text-slate-300">{video.duration}</span>}
               </div>
 
-              <a
-                href={`https://www.youtube.com/watch?v=${videoId}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 text-xs text-gray-400 dark:text-slate-500 hover:text-[#0866D9] dark:hover:text-blue-400 transition-colors"
-              >
-                <ExternalLink size={12} />
-                Open on YouTube
-              </a>
-
               {video.description && (
                 <div>
                   <p className={`text-sm text-gray-600 dark:text-slate-300 leading-relaxed whitespace-pre-line ${!expanded ? 'line-clamp-3' : ''}`}>
@@ -261,6 +254,15 @@ function Watch() {
                   </button>
                 )}
 
+                {/* Add to playlist */}
+                <button
+                  onClick={() => setShowEnroll(true)}
+                  className="flex items-center gap-1.5 text-xs font-medium text-[#0866D9] dark:text-blue-400 hover:text-[#0752b0] border border-[#0866D9]/30 dark:border-blue-500/40 rounded-lg px-3 py-1.5 hover:bg-blue-50 dark:hover:bg-blue-900/20 transition-colors cursor-pointer"
+                >
+                  <BookmarkPlus size={13} />
+                  Add to Playlist
+                </button>
+
                 <div className="ml-auto">
                   {reportDone ? (
                     <p className="flex items-center gap-1.5 text-xs text-green-600 dark:text-green-400">
@@ -278,6 +280,9 @@ function Watch() {
                 </div>
               </div>
             </div>
+
+            {/* ── Notes editor ── */}
+            <NoteEditor youtubeId={videoId} videoTitle={video?.title} />
           </div>
         )}
       </main>
@@ -289,8 +294,17 @@ function Watch() {
           loading={reporting}
         />
       )}
+
+      {showEnroll && video && (
+        <EnrollModal
+          video={{ youtubeId: videoId, title: video.title, thumbnail: video.thumbnail, channelName: video.channelName, duration: video.duration }}
+          onClose={() => setShowEnroll(false)}
+          onSuccess={() => {}}
+        />
+      )}
     </div>
   )
 }
 
 export default Watch
+

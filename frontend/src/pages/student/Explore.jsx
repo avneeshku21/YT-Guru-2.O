@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import { useNavigate, useSearchParams, Link } from 'react-router-dom'
 import {
   LogOut, AlertCircle, SearchX, Wifi, BookOpen,
@@ -12,13 +12,14 @@ import SearchBar from '../../components/video/SearchBar'
 import CategoryFilter from '../../components/video/CategoryFilter'
 import TopicSelector from '../../components/video/TopicSelector'
 import VideoCard from '../../components/video/VideoCard'
+import EnrollModal from '../../components/lms/EnrollModal'
 import { VideoGridSkeleton } from '../../components/video/VideoSkeleton'
 
-// ── Filter options ─────────────────────────────────────────────────────────
+// -- Filter options ---------------------------------------------------------
 const DURATION_OPTIONS = [
   { value: 'any',    label: 'Any length' },
   { value: 'short',  label: '< 4 min' },
-  { value: 'medium', label: '4 – 20 min' },
+  { value: 'medium', label: '4 � 20 min' },
   { value: 'long',   label: '20 min+' },
 ]
 
@@ -29,7 +30,7 @@ const SORT_OPTIONS = [
   { value: 'rating',    label: 'Top Rated' },
 ]
 
-// ── Navbar ─────────────────────────────────────────────────────────────────
+// -- Navbar -----------------------------------------------------------------
 function TopNav({ onLogout }) {
   return (
     <header className="bg-white dark:bg-slate-800 border-b border-gray-200 dark:border-slate-700 sticky top-0 z-20">
@@ -51,7 +52,7 @@ function TopNav({ onLogout }) {
   )
 }
 
-// ── Filter bar ─────────────────────────────────────────────────────────────
+// -- Filter bar -------------------------------------------------------------
 function FilterBar({ duration, onDuration, category, onCategory, categories, sortBy, onSortBy }) {
   const [catOpen, setCatOpen] = useState(false)
   const ref = useRef(null)
@@ -159,7 +160,7 @@ function FilterBar({ duration, onDuration, category, onCategory, categories, sor
   )
 }
 
-// ── Empty / Error / Prompt states ──────────────────────────────────────────
+// -- Empty / Error / Prompt states ------------------------------------------
 function EmptySearch({ query }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center gap-3">
@@ -234,15 +235,15 @@ function LoadMoreButton({ onClick, loading }) {
     <div className="flex justify-center pt-4">
       <button onClick={onClick} disabled={loading}
         className="px-8 py-2.5 border border-gray-200 dark:border-slate-600 bg-white dark:bg-slate-800 rounded-xl text-sm font-medium text-gray-600 dark:text-slate-300 hover:border-[#0866D9] hover:text-[#0866D9] dark:hover:border-blue-400 dark:hover:text-blue-400 disabled:opacity-60 transition-colors cursor-pointer">
-        {loading ? 'Loading…' : 'Load more videos'}
+        {loading ? 'Loading�' : 'Load more videos'}
       </button>
     </div>
   )
 }
 
-// ══════════════════════════════════════════════════════════════════════════
+// --------------------------------------------------------------------------
 // MAIN Explore component
-// ══════════════════════════════════════════════════════════════════════════
+// --------------------------------------------------------------------------
 function Explore() {
   const { logout } = useAuth()
   const navigate   = useNavigate()
@@ -250,7 +251,7 @@ function Explore() {
 
   const [categories, setCategories] = useState([])
 
-  // ── Search mode state ──────────────────────────────────────────────────
+  // -- Search mode state --------------------------------------------------
   const [searchQuery,    setSearchQuery]    = useState(searchParams.get('q')        || '')
   const [filterDuration, setFilterDuration] = useState(searchParams.get('duration') || 'any')
   const [filterCategory, setFilterCategory] = useState(searchParams.get('fcat')     || '')
@@ -262,8 +263,9 @@ function Explore() {
   const [searchError,    setSearchError]    = useState(null)
   const [searchFetched,  setSearchFetched]  = useState(false)
   const [searchChannel,  setSearchChannel]  = useState(null)  // { id, name } when channel search
+  const [enrollTarget,   setEnrollTarget]   = useState(null) // video being enrolled
 
-  // ── Browse mode state ──────────────────────────────────────────────────
+  // -- Browse mode state --------------------------------------------------
   const [browseCategory, setBrowseCategory] = useState(searchParams.get('category') || '')
   const [browseTopic,    setBrowseTopic]    = useState(searchParams.get('topic')    || '')
   const [browseVideos,   setBrowseVideos]   = useState([])
@@ -292,7 +294,7 @@ function Explore() {
     setSearchParams(params, { replace: true })
   }, [searchQuery, filterDuration, filterCategory, browseCategory, browseTopic, setSearchParams])
 
-  // ── Fetch text-search results ──────────────────────────────────────────
+  // -- Fetch text-search results ------------------------------------------
   const runSearch = useCallback(async (q, cat, dur, sortByVal, token = '') => {
     if (token) { setSearchLoadMore(true) }
     else       { setSearchLoading(true); setSearchError(null); setSearchFetched(false); setSearchChannel(null) }
@@ -319,7 +321,7 @@ function Explore() {
     runSearch(searchQuery, filterCategory, filterDuration, filterSortBy)
   }, [searchQuery, filterCategory, filterDuration, filterSortBy, runSearch])
 
-  // ── Fetch browse results ───────────────────────────────────────────────
+  // -- Fetch browse results -----------------------------------------------
   const runBrowse = useCallback(async (cat, top, token = '') => {
     if (token) { setBrowseMore(true) }
     else       { setBrowseLoading(true); setBrowseError(null); setBrowseFetched(false) }
@@ -345,7 +347,7 @@ function Explore() {
     runBrowse(browseCategory, browseTopic)
   }, [browseCategory, browseTopic, runBrowse])
 
-  // ── Handlers ──────────────────────────────────────────────────────────
+  // -- Handlers ----------------------------------------------------------
   const handleSearch = (q) => {
     if (!q) {
       setSearchQuery('')
@@ -384,7 +386,7 @@ function Explore() {
 
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-4">
 
-        {/* ── Search box + filters ───────────────────────────────────── */}
+        {/* -- Search box + filters ------------------------------------- */}
         <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-5 shadow-sm space-y-3">
           <div className="flex items-center gap-2 mb-1">
             <Filter size={15} className="text-[#0866D9]" />
@@ -394,9 +396,9 @@ function Explore() {
             initialValue={searchQuery}
             onSearch={handleSearch}
             loading={searchLoading}
-            placeholder="Search by keyword, topic, or channel (@chaiaurcode, @nesoacademy…)"
+            placeholder="Search by keyword, topic, or channel (@chaiaurcode, @nesoacademy�)"
           />
-          {/* Filter row – only shown while in search mode */}
+          {/* Filter row � only shown while in search mode */}
           {mode === 'search' && categories.length > 0 && (
             <div className="pt-1 border-t border-gray-100 dark:border-slate-700">
               <FilterBar
@@ -412,7 +414,7 @@ function Explore() {
           )}
         </div>
 
-        {/* ══ SEARCH RESULTS ══════════════════════════════════════════ */}
+        {/* -- SEARCH RESULTS ------------------------------------------ */}
         {mode === 'search' && (
           <>
             {searchLoading ? (
@@ -433,7 +435,7 @@ function Explore() {
                   }
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {searchResults.map((v) => <VideoCard key={v.youtubeId} video={v} />)}
+                  {searchResults.map((v) => <VideoCard key={v.youtubeId} video={v} onEnroll={setEnrollTarget} />)}
                 </div>
                 {searchToken && (
                   <LoadMoreButton
@@ -446,7 +448,7 @@ function Explore() {
           </>
         )}
 
-        {/* ══ BROWSE BY CATEGORY ══════════════════════════════════════ */}
+        {/* -- BROWSE BY CATEGORY -------------------------------------- */}
         {mode === 'browse' && (
           <>
             <div className="bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 p-4 shadow-sm">
@@ -478,7 +480,7 @@ function Explore() {
                   {' '}in <span className="font-medium text-gray-600 dark:text-slate-300">{activeCategory?.name}</span>
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-                  {browseVideos.map((v) => <VideoCard key={v.youtubeId} video={v} categorySlug={browseCategory} topicSlug={browseTopic} />)}
+                  {browseVideos.map((v) => <VideoCard key={v.youtubeId} video={v} categorySlug={browseCategory} topicSlug={browseTopic} onEnroll={setEnrollTarget} />)}
                 </div>
                 {browseToken && (
                   <LoadMoreButton
@@ -491,9 +493,20 @@ function Explore() {
           </>
         )}
       </main>
+
+      {enrollTarget && (
+        <EnrollModal
+          video={enrollTarget}
+          onClose={() => setEnrollTarget(null)}
+          onSuccess={() => setEnrollTarget(null)}
+        />
+      )}
     </div>
   )
 }
 
 export default Explore
+
+
+
 
