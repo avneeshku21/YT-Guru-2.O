@@ -17,6 +17,11 @@ export const progressService = {
     return api.post('/api/progress/complete', { youtubeId }).then((r) => r.data)
   },
 
+  /** Accumulate actual seconds the student played a video. */
+  updateWatchTime(youtubeId, seconds) {
+    return api.post('/api/progress/watch-time', { youtubeId, seconds }).then((r) => r.data)
+  },
+
   /** Full analytics for the dashboard. */
   getAnalytics() {
     return api.get('/api/progress/analytics').then((r) => r.data.analytics)

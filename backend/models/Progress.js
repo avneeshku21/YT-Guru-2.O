@@ -16,6 +16,7 @@ const progressSchema = new mongoose.Schema(
     topicSlug:       { type: String, default: '' },
     topicName:       { type: String, default: '' },
     durationMinutes: { type: Number, default: 0 },   // video length in minutes
+    watchedSeconds:  { type: Number, default: 0 },   // actual seconds the student played
     isCompleted:     { type: Boolean, default: false },
     completedAt:     { type: Date,    default: null },
     firstWatchedAt:  { type: Date,    default: null },

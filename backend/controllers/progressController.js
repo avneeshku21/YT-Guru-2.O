@@ -104,6 +104,33 @@ export const markComplete = async (req, res) => {
 }
 
 /* ═══════════════════════════════════════════════════
+   POST /api/progress/watch-time
+   Increments the actual watched seconds for a video.
+   Called by the frontend every ~60 s while playing,
+   and once more on page unload.
+   ═══════════════════════════════════════════════════ */
+export const updateWatchTime = async (req, res) => {
+  const { youtubeId, seconds } = req.body
+  const secs = Number(seconds)
+
+  if (!youtubeId?.trim() || !secs || secs <= 0) {
+    return res.status(400).json({ success: false, message: 'youtubeId and positive seconds are required.' })
+  }
+
+  try {
+    // Only increment – never create a new record here (recordWatch does that)
+    await Progress.findOneAndUpdate(
+      { userId: req.user._id, youtubeId: youtubeId.trim() },
+      { $inc: { watchedSeconds: Math.round(secs) } }
+    )
+    return res.json({ success: true })
+  } catch (err) {
+    console.error('updateWatchTime:', err.message)
+    return res.status(500).json({ success: false, message: 'Failed to update watch time.' })
+  }
+}
+
+/* ═══════════════════════════════════════════════════
    GET /api/progress/analytics
    Returns full analytics for the logged-in student.
    ═══════════════════════════════════════════════════ */
@@ -118,7 +145,11 @@ export const getAnalytics = async (req, res) => {
 
     const totalWatched   = allProgress.length
     const totalCompleted = allProgress.filter((p) => p.isCompleted).length
-    const totalMinutes   = Math.round(allProgress.reduce((s, p) => s + (p.durationMinutes || 0), 0))
+
+    // Use actual watched seconds when available; fall back to 0 for old records
+    // (we no longer count video duration as "time spent")
+    const totalWatchedSeconds = allProgress.reduce((s, p) => s + (p.watchedSeconds || 0), 0)
+    const totalMinutes        = Math.round(totalWatchedSeconds / 60)
 
     // ── Weekly activity (last 7 days) ───────────────────────────────────
     const weekly = buildWeeklyActivity(allProgress)

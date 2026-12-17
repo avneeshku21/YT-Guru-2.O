@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef, useCallback } from 'react'
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import { ArrowLeft, Eye, Flag, CheckCircle2, AlertCircle, ChevronDown, ChevronUp, LogOut, BookmarkPlus } from 'lucide-react'
 import { useAuth } from '../../hooks/useAuth'
@@ -104,6 +104,77 @@ function Watch() {
   const [completing,  setCompleting]  = useState(false)
   const [showEnroll,  setShowEnroll]  = useState(false)
 
+  // ── Actual watch-time tracking via YouTube iframe API ──────────────
+  const ytPlayerRef   = useRef(null)   // YT.Player instance
+  const watchStartRef = useRef(null)   // Date.now() when play started
+  const accSecsRef    = useRef(0)      // accumulated seconds this session
+  const saveTimerRef  = useRef(null)
+
+  // Flush accumulated seconds to the backend
+  const flushWatchTime = useCallback((ytId) => {
+    if (watchStartRef.current) {
+      accSecsRef.current += Math.round((Date.now() - watchStartRef.current) / 1000)
+      watchStartRef.current = null
+    }
+    if (accSecsRef.current > 0 && ytId) {
+      const secs = accSecsRef.current
+      accSecsRef.current = 0
+      progressService.updateWatchTime(ytId, secs).catch(() => {})
+    }
+  }, [])
+
+  // YouTube player state-change handler
+  const handleYTState = useCallback((event) => {
+    const { PLAYING, PAUSED, ENDED } = { PLAYING: 1, PAUSED: 2, ENDED: 0 }
+    if (event.data === PLAYING) {
+      watchStartRef.current = Date.now()
+    } else if (event.data === PAUSED || event.data === ENDED) {
+      if (watchStartRef.current) {
+        accSecsRef.current += Math.round((Date.now() - watchStartRef.current) / 1000)
+        watchStartRef.current = null
+      }
+    }
+  }, [])
+
+  // Init YT player once video metadata is loaded and iframe is in the DOM
+  useEffect(() => {
+    if (!video) return
+    let destroyed = false
+    const currentVideoId = videoId
+
+    const createPlayer = () => {
+      if (destroyed) return
+      const el = document.getElementById(`yt-player-${currentVideoId}`)
+      if (!el || !window.YT?.Player) return
+      ytPlayerRef.current = new window.YT.Player(el, {
+        events: { onStateChange: handleYTState },
+      })
+    }
+
+    // Load YT iframe API script once
+    if (window.YT?.Player) {
+      createPlayer()
+    } else {
+      if (!document.querySelector('script[src*="youtube.com/iframe_api"]')) {
+        const tag = document.createElement('script')
+        tag.src = 'https://www.youtube.com/iframe_api'
+        document.head.appendChild(tag)
+      }
+      window.onYouTubeIframeAPIReady = createPlayer
+    }
+
+    // Save every 60 s
+    saveTimerRef.current = setInterval(() => flushWatchTime(currentVideoId), 60000)
+
+    return () => {
+      destroyed = true
+      clearInterval(saveTimerRef.current)
+      flushWatchTime(currentVideoId)       // final save on page leave
+      ytPlayerRef.current?.destroy()
+      ytPlayerRef.current = null
+    }
+  }, [video, videoId, handleYTState, flushWatchTime])
+
   useEffect(() => {
     setLoading(true)
     setError(null)
@@ -200,7 +271,8 @@ function Watch() {
             {/* ── Player ── */}
             <div className="relative w-full aspect-video rounded-2xl overflow-hidden bg-black shadow-lg">
               <iframe
-                src={`https://www.youtube.com/embed/${videoId}?rel=0&modestbranding=1`}
+                id={`yt-player-${videoId}`}
+                src={`https://www.youtube.com/embed/${videoId}?enablejsapi=1&rel=0&modestbranding=1&origin=${encodeURIComponent(window.location.origin)}`}
                 title={video.title}
                 className="absolute inset-0 w-full h-full"
                 frameBorder="0"
